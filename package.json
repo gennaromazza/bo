@@ -1,0 +1,1 @@
+{ "name": "gira-e-indovina", "private": true, "type": "module", "scripts": { "test": "node test/engine.test.js" } }

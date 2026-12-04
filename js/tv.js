@@ -1,0 +1,350 @@
+// Schermo TV: tabellone, ruota e punteggi. È anche l'"arbitro" della partita.
+import * as E from './engine.js';
+import { DEFAULT_PHRASES } from './phrases.js';
+import { layoutPhrase } from './board.js';
+import { WHEEL, WEDGE_DEG, drawWheel } from './wheel.js';
+import { Host, randomCode, isLocal } from './net.js';
+import { sfx, unlockAudio, setMuted, isMuted } from './sound.js';
+import { renderBoard, flashCells, euro, esc } from './ui.js';
+/* global qrcode */
+
+const $ = (s) => document.querySelector(s);
+const FAST_TIME = 25;
+const TYPING_TIME = 40;
+const NEXT_MANCHE_DELAY = 10;
+
+// ---------- stanza ----------
+const params = new URLSearchParams(location.search);
+let code = (params.get('room') || '').toUpperCase();
+if (!/^[A-Z]{4}$/.test(code)) {
+  code = randomCode();
+  params.set('room', code);
+  history.replaceState(null, '', location.pathname + '?' + params);
+}
+const SAVE_KEY = 'gi-save-' + code;
+
+let S = loadGame() || E.createGame();
+const connPlayer = new Map(); // connId -> id giocatore
+
+function loadGame() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+}
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch { /* spazio esaurito */ }
+}
+
+// ---------- frasi ----------
+function customPhrases() {
+  try { return JSON.parse(localStorage.getItem('gi-custom') || '[]'); } catch { return []; }
+}
+function onlyCustom() { return localStorage.getItem('gi-only-custom') === '1'; }
+function phrases() {
+  const c = customPhrases();
+  if (onlyCustom() && c.length >= 3) return c;
+  return [...DEFAULT_PHRASES, ...c];
+}
+
+// ---------- rete ----------
+const statusEl = $('#netStatus');
+const host = new Host(code, {
+  onReady: () => { statusEl.textContent = 'Pronto: i giocatori possono collegarsi'; statusEl.className = 'net ok'; },
+  onError: (t, fatal) => { statusEl.textContent = t; statusEl.className = 'net ' + (fatal ? 'bad' : 'warn'); },
+  onMessage: handleMessage,
+  onClose: (connId) => { connPlayer.delete(connId); render(); },
+});
+
+function handleMessage(connId, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'join') {
+    const isNew = !S.players.some((p) => p.id === m.id);
+    const p = E.addPlayer(S, String(m.id), String(m.name || '').trim());
+    if (!p) {
+      host.send(connId, { type: 'rejected', text: S.phase === 'lobby' ? 'La partita è al completo (massimo 4 concorrenti o squadre).' : 'La partita è già iniziata.' });
+      return;
+    }
+    // un solo collegamento per giocatore
+    for (const [c, pid] of connPlayer) if (pid === p.id && c !== connId) connPlayer.delete(c);
+    connPlayer.set(connId, p.id);
+    if (isNew) sfx.join();
+    update();
+    return;
+  }
+  const pid = connPlayer.get(connId);
+  const idx = S.players.findIndex((p) => p.id === pid);
+  if (idx < 0) return;
+  if (m.type === 'leave') { E.removePlayer(S, pid); connPlayer.delete(connId); update(); return; }
+  if (m.type === 'act') {
+    const action = m.action || {};
+    const res = E.act(S, idx, action);
+    if (res?.error) { host.send(connId, { type: 'error', text: res.error }); return; }
+    if (action.type === 'typing' && S.step === 'fastSolve' && action.on) extendTimer(TYPING_TIME);
+    onEvent(res);
+    update();
+  }
+}
+
+function broadcast() {
+  const view = E.publicView(S);
+  const online = [...new Set(connPlayer.values())];
+  for (const [connId, pid] of connPlayer) {
+    host.send(connId, { type: 'state', view, you: S.players.findIndex((p) => p.id === pid), online, timer: timerLeft(), code });
+  }
+}
+
+function update() {
+  saveGame();
+  render();
+  broadcast();
+}
+
+// ---------- eventi / suoni ----------
+function onEvent(res) {
+  if (!res) return;
+  if (res.spin !== undefined) {
+    spinWheel(res.spin, () => {
+      const w = WHEEL[S.wedge];
+      E.spinDone(S, res.spinId);
+      if (w.t === 'BANCAROTTA') sfx.bankrupt();
+      else if (w.t === 'PASSA') sfx.pass();
+      else if (w.mystery && S.mysteryActive) sfx.mystery();
+      update();
+    });
+  }
+  if (res.count === 0) sfx.buzz();
+  if (res.solved === true) sfx.win();
+  if (res.solved === false) sfx.buzz();
+  if (res.mystery === '5000') sfx.win();
+  if (res.mystery === 'BANCAROTTA') sfx.bankrupt();
+}
+
+// ---------- ruota ----------
+const wheelCanvas = $('#wheel');
+const wheelSpin = $('#wheelSpin');
+let wheelRot = 0;
+let drawnMystery = null;
+let spinning = false;
+
+function setRot(r) { wheelRot = r; wheelSpin.style.transform = `rotate(${r}deg)`; }
+if (S.wedge !== null && S.wedge !== undefined) setRot(360 - (S.wedge + 0.5) * WEDGE_DEG);
+
+function spinWheel(i, done) {
+  spinning = true;
+  const a = (i + 0.5) * WEDGE_DEG;
+  const jitter = (Math.random() - 0.5) * WEDGE_DEG * 0.7;
+  const targetMod = (((360 - a + jitter) % 360) + 360) % 360;
+  const cur = ((wheelRot % 360) + 360) % 360;
+  const final = wheelRot + 360 * 4 + ((targetMod - cur + 360) % 360);
+  const from = wheelRot;
+  const dur = 5200 + Math.random() * 1200;
+  const t0 = performance.now();
+  let last = -1;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    setRot(final);
+    spinning = false;
+    setTimeout(done, 400);
+  };
+  const frame = (now) => {
+    if (finished) return;
+    const t = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - t, 4);
+    setRot(from + (final - from) * e);
+    const under = Math.floor((((360 - (wheelRot % 360)) % 360) + 360) % 360 / WEDGE_DEG);
+    if (under !== last) { last = under; sfx.tick(); }
+    if (t < 1) requestAnimationFrame(frame); else finish();
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, dur + 1500); // se la scheda è in secondo piano
+}
+
+// Se la TV è stata ricaricata durante un giro, completa il giro.
+if (S.phase === 'play' && S.step === 'spinning') { E.spinDone(S, S.spinId); saveGame(); }
+
+// ---------- timer round veloce ----------
+let timer = { key: null, end: 0 };
+function timerKey() { return S.phase === 'play' && S.step === 'fastSolve' ? `${S.mancheCount}-${S.turn}-${S.seq}` : null; }
+function timerLeft() { return timer.key && timer.key === timerKey() ? Math.max(0, Math.ceil((timer.end - Date.now()) / 1000)) : null; }
+function extendTimer(sec) { timer.end = Math.max(timer.end, Date.now() + sec * 1000); timer.key = timerKey(); }
+setInterval(() => {
+  const k = timerKey();
+  if (!k) { timer.key = null; } else if (timer.key !== k) {
+    timer = { key: k, end: Date.now() + FAST_TIME * 1000 };
+  }
+  const left = timerLeft();
+  $('#timer').textContent = left !== null ? left : '';
+  $('#timer').classList.toggle('show', left !== null);
+  if (left !== null && left <= 5 && left > 0) sfx.timer();
+  if (left === 0) {
+    timer.key = null;
+    E.act(S, S.turn, { type: 'pass' });
+    sfx.buzz();
+    update();
+    return;
+  }
+  if (left !== null) for (const [connId] of connPlayer) host.send(connId, { type: 'timer', left });
+}, 1000);
+
+// ---------- prossima manche automatica ----------
+let nextT = null;
+let nextLeft = 0;
+function scheduleNext() {
+  if (S.phase !== 'mancheEnd') { clearInterval(nextT); nextT = null; return; }
+  if (nextT) return;
+  nextLeft = NEXT_MANCHE_DELAY;
+  nextT = setInterval(() => {
+    nextLeft--;
+    $('#nextCount').textContent = nextLeft;
+    if (nextLeft <= 0) goNext();
+  }, 1000);
+}
+function goNext() {
+  clearInterval(nextT); nextT = null;
+  E.nextManche(S, phrases());
+  if (S.phase === 'end') sfx.win(); else sfx.start();
+  update();
+}
+
+// ---------- disegno ----------
+let lastSeq = -1;
+function render() {
+  const v = E.publicView(S);
+  document.body.dataset.phase = v.phase;
+
+  // lobby
+  $('#lobby').hidden = v.phase !== 'lobby';
+  $('#roomCode').textContent = code;
+  $('#roomCodeSmall').textContent = code;
+  const online = new Set(connPlayer.values());
+  $('#lobbyPlayers').innerHTML = v.players.length
+    ? v.players.map((p) => `<li><span class="dot ${online.has(p.id) ? 'on' : ''}"></span>${esc(p.name)} <button class="x" data-rm="${esc(p.id)}" title="Rimuovi">✕</button></li>`).join('')
+    : '<li class="muted">Nessuno ancora… inquadra il QR code!</li>';
+  $('#startBtn').disabled = v.players.length < 2;
+  $('#startBtn').textContent = v.players.length < 2 ? 'Servono almeno 2 giocatori' : `Inizia la partita (${v.players.length} giocatori)`;
+
+  // intestazione
+  $('#roundInfo').textContent = v.phase === 'play' || v.phase === 'mancheEnd'
+    ? `Round ${v.round} di 3 · ${v.roundType === 'fast' ? 'Veloce' : 'Classico'} · Manche ${v.mancheInRound + 1} di ${v.players.length}`
+    : v.phase === 'end' ? 'Partita finita' : '';
+
+  // tabellone
+  const newly = renderBoard($('#board'), v.puzzle);
+  if (newly.length) flashCells($('#board'), newly, (k) => sfx.ding());
+  $('#category').textContent = v.puzzle ? v.puzzle.category : '';
+
+  // ruota
+  if (drawnMystery !== v.mysteryActive) { drawWheel(wheelCanvas, v.mysteryActive); drawnMystery = v.mysteryActive; }
+  const w = v.wedge !== null && v.wedge !== undefined && !spinning && v.step === 'consonant' ? WHEEL[v.wedge] : null;
+  $('#wedgeValue').textContent = w ? (w.mystery && v.mysteryActive ? `MISTERO ${w.v} €` : euro(w.v)) : '';
+  $('#wheelArea').classList.toggle('dim', v.roundType === 'fast');
+  $('#mysteryBadge').hidden = !v.mysteryActive;
+
+  // giocatori
+  $('#players').innerHTML = v.players.map((p, i) => `
+    <div class="pcard c${i} ${i === v.turn && v.phase === 'play' ? 'turn' : ''} ${v.winner === i && v.phase === 'mancheEnd' ? 'winner' : ''}">
+      <div class="pname"><span class="dot ${online.has(p.id) ? 'on' : ''}"></span>${esc(p.name)}</div>
+      <div class="pm"><small>Manche</small><b>${euro(p.manche)}</b></div>
+      <div class="pg"><small>Gioco</small><b>${euro(p.game)}</b></div>
+      ${i === v.turn && v.typing && v.phase === 'play' ? '<div class="typing">sta scrivendo la soluzione…</div>' : ''}
+    </div>`).join('');
+
+  // messaggio
+  const mEl = $('#message');
+  if (v.message) {
+    mEl.textContent = v.message.text;
+    mEl.className = 'message ' + v.message.kind;
+    if (v.seq !== lastSeq) { mEl.classList.remove('pop'); void mEl.offsetWidth; mEl.classList.add('pop'); lastSeq = v.seq; }
+  }
+
+  // lettere chiamate
+  $('#called').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+    .map((l) => `<span class="${v.called.includes(l) ? 'used' : ''} ${'AEIOU'.includes(l) ? 'vow' : ''}">${l}</span>`).join('');
+  $('#calledWrap').hidden = v.roundType !== 'classic' || v.phase !== 'play';
+
+  // correzione soluzione
+  const lw = v.lastWrong && v.phase === 'play' ? v.lastWrong : null;
+  $('#acceptBox').hidden = !lw;
+  if (lw) $('#acceptBtn').textContent = `✔ Era giusta: accetta «${lw.text}» di ${v.players[lw.player].name}`;
+
+  // fine manche
+  $('#mancheEnd').hidden = v.phase !== 'mancheEnd';
+  if (v.phase === 'mancheEnd') {
+    $('#solutionText').textContent = v.puzzle.solution;
+    $('#mancheWinner').textContent = v.message?.text || '';
+    $('#nextCount').textContent = nextLeft || NEXT_MANCHE_DELAY;
+  }
+  scheduleNext();
+
+  // fine partita
+  $('#endScreen').hidden = v.phase !== 'end';
+  if (v.phase === 'end') {
+    const rank = [...v.players].sort((a, b) => b.game - a.game);
+    $('#ranking').innerHTML = rank.map((p, i) => `<li class="r${i}"><span>${['🥇', '🥈', '🥉', '4°'][i]} ${esc(p.name)}</span><b>${euro(p.game)}</b></li>`).join('');
+    $('#endTitle').textContent = v.message?.text || 'Fine!';
+  }
+}
+
+// ---------- QR e link ----------
+function joinUrl() {
+  const u = new URL('play.html', location.href);
+  u.search = '';
+  u.searchParams.set('room', code);
+  if (isLocal()) u.searchParams.set('local', '1');
+  return u.toString();
+}
+function drawQR() {
+  const qr = qrcode(0, 'M');
+  qr.addData(joinUrl());
+  qr.make();
+  $('#qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  $('#joinUrl').textContent = joinUrl().replace(/^https?:\/\//, '');
+}
+
+// ---------- pulsanti ----------
+document.addEventListener('click', (e) => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { E.removePlayer(S, rm.dataset.rm); for (const [c, pid] of connPlayer) if (pid === rm.dataset.rm) { host.send(c, { type: 'rejected', text: 'Sei stato rimosso dalla partita.' }); connPlayer.delete(c); } update(); }
+});
+$('#startBtn').onclick = () => {
+  unlockAudio();
+  if (E.startGame(S, phrases())) { sfx.start(); update(); }
+};
+$('#nextBtn').onclick = () => goNext();
+$('#acceptBtn').onclick = () => { E.acceptLastWrong(S); sfx.win(); update(); };
+$('#newGameBtn').onclick = () => { const players = S.players; S = E.createGame(); players.forEach((p) => E.addPlayer(S, p.id, p.name)); update(); };
+$('#quitBtn').onclick = () => {
+  if (!confirm('Vuoi interrompere la partita e tornare alla sala d\'attesa? I punteggi andranno persi.')) return;
+  const players = S.players; S = E.createGame(); players.forEach((p) => E.addPlayer(S, p.id, p.name)); update();
+};
+$('#muteBtn').onclick = () => { setMuted(!isMuted()); $('#muteBtn').textContent = isMuted() ? '🔇' : '🔊'; };
+$('#fsBtn').onclick = () => { unlockAudio(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+// editor frasi
+$('#phrasesBtn').onclick = () => {
+  $('#phraseText').value = customPhrases().map((p) => `${p.category}: ${p.text}`).join('\n');
+  $('#onlyCustom').checked = onlyCustom();
+  $('#phraseErr').textContent = '';
+  $('#phraseCount').textContent = `${DEFAULT_PHRASES.length} frasi incluse nel gioco.`;
+  $('#phrasesModal').hidden = false;
+};
+$('#phraseCancel').onclick = () => { $('#phrasesModal').hidden = true; };
+$('#phraseSave').onclick = () => {
+  const out = [];
+  const errs = [];
+  $('#phraseText').value.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line, n) => {
+    const m = line.match(/^([^:]+):\s*(.+)$/);
+    if (!m) { errs.push(`Riga ${n + 1}: scrivi "CATEGORIA: FRASE"`); return; }
+    const text = m[2].toUpperCase().replace(/\s+/g, ' ').trim();
+    if (!layoutPhrase(text)) { errs.push(`Riga ${n + 1}: frase troppo lunga per il tabellone`); return; }
+    out.push({ category: m[1].trim().toUpperCase().slice(0, 30), text });
+  });
+  if (errs.length) { $('#phraseErr').textContent = errs.join(' · '); return; }
+  localStorage.setItem('gi-custom', JSON.stringify(out));
+  localStorage.setItem('gi-only-custom', $('#onlyCustom').checked ? '1' : '0');
+  $('#phrasesModal').hidden = true;
+};
+
+drawQR();
+render();

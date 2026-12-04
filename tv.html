@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gira &amp; Indovina · Tabellone</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+</head>
+<body class="tv">
+<header class="tvhead">
+  <div class="logo">GIRA <span>&amp;</span> INDOVINA</div>
+  <div id="roundInfo" class="roundinfo"></div>
+  <div class="tools">
+    <span class="code">Stanza <b id="roomCodeSmall"></b></span>
+    <button id="muteBtn" title="Audio">🔊</button>
+    <button id="fsBtn" title="Schermo intero">⛶</button>
+    <button id="quitBtn" title="Interrompi partita">⟲</button>
+  </div>
+</header>
+
+<main class="stage">
+  <section id="wheelArea" class="wheelarea">
+    <div class="pointer"></div>
+    <div id="wheelSpin" class="wheelspin"><canvas id="wheel" width="800" height="800"></canvas></div>
+    <div id="wedgeValue" class="wedgevalue"></div>
+    <div id="mysteryBadge" class="mysterybadge" hidden>Spicchi MISTERO attivi</div>
+  </section>
+
+  <section class="boardarea">
+    <div class="boardframe">
+      <div id="board" class="board"></div>
+      <div id="timer" class="timer"></div>
+    </div>
+    <div id="category" class="category"></div>
+    <div id="message" class="message"></div>
+    <div id="acceptBox" class="acceptbox" hidden><button id="acceptBtn" class="small"></button></div>
+    <div id="calledWrap" class="calledwrap"><div id="called" class="called"></div></div>
+  </section>
+</main>
+
+<footer id="players" class="players"></footer>
+
+<!-- Sala d'attesa -->
+<div id="lobby" class="overlay lobby">
+  <div class="lobbybox">
+    <div class="logo big">GIRA <span>&amp;</span> INDOVINA</div>
+    <div class="lobbycols">
+      <div class="qrcol">
+        <div id="qr" class="qr"></div>
+        <p>Inquadra il QR col telefono<br>oppure apri <b id="joinUrl"></b></p>
+        <p class="codebig">Codice stanza: <b id="roomCode"></b></p>
+        <p id="netStatus" class="net">Collegamento in corso…</p>
+      </div>
+      <div class="pcol">
+        <h2>Concorrenti</h2>
+        <ul id="lobbyPlayers" class="lobbyplayers"></ul>
+        <button id="startBtn" class="big">Inizia la partita</button>
+        <button id="phrasesBtn" class="small ghost">✎ Le nostre frasi</button>
+        <p class="muted small-t">Da 2 a 4 concorrenti. Siete di più? Formate squadre e collegate un telefono per squadra.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fine manche -->
+<div id="mancheEnd" class="banner" hidden>
+  <div class="solution" id="solutionText"></div>
+  <div id="mancheWinner"></div>
+  <button id="nextBtn" class="small">Avanti ▶ (<span id="nextCount"></span>)</button>
+</div>
+
+<!-- Fine partita -->
+<div id="endScreen" class="overlay" hidden>
+  <div class="lobbybox endbox">
+    <h1 id="endTitle"></h1>
+    <ol id="ranking" class="ranking"></ol>
+    <button id="newGameBtn" class="big">Nuova partita</button>
+  </div>
+</div>
+
+<!-- Editor frasi -->
+<div id="phrasesModal" class="overlay" hidden>
+  <div class="lobbybox modal">
+    <h2>Le nostre frasi</h2>
+    <p>Una frase per riga, nel formato <b>CATEGORIA: FRASE</b>. Esempio:<br><code>IN FAMIGLIA: LA NONNA FA I CANNOLI</code></p>
+    <textarea id="phraseText" rows="10" spellcheck="false"></textarea>
+    <label><input type="checkbox" id="onlyCustom"> Usa solo le nostre frasi (almeno 3)</label>
+    <p id="phraseCount" class="muted"></p>
+    <p id="phraseErr" class="err"></p>
+    <div class="row"><button id="phraseCancel" class="small ghost">Annulla</button><button id="phraseSave" class="small">Salva</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>

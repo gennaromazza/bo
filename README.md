@@ -1,0 +1,45 @@
+# Gira & Indovina
+
+Gioco di famiglia con la ruota e le frasi da indovinare. **La TV fa da tabellone e ogni giocatore usa il proprio telefono.**
+
+## Come si gioca
+
+1. Sulla TV (o su un PC collegato alla TV) apri il sito e scegli **"Sono la TV"**.
+2. Compaiono un **QR code** e un **codice stanza** di 4 lettere.
+3. Ogni giocatore inquadra il QR col telefono (oppure apre il sito, sceglie "Sono un giocatore" e scrive il codice) e mette il proprio nome.
+4. Quando ci sono tutti (da 2 a 4 concorrenti o squadre), premi **"Inizia la partita"** sulla TV.
+
+L'app fa da conduttore: conosce la frase, rivela le lettere, calcola i premi e passa il turno.
+
+## Regole implementate
+
+- **3 round**, ognuno con tante manche quanti sono i concorrenti. Il primo di turno ruota a ogni manche.
+- **Round 1 (veloce)**: si sceglie il numero di una casella e si scopre la lettera, poi si può dare la soluzione. Ogni soluzione giusta vale **1000 €**. Ci sono 25 secondi per decidere, che diventano 40 se si sta scrivendo.
+- **Round 2 e 3 (classici)**: al tuo turno puoi girare la ruota, comprare una vocale o dare la soluzione.
+  - Su uno spicchio in € si chiama una consonante (J, K, W, X e Y comprese) e si prende valore × numero di volte che compare.
+  - Si cede la mano se la consonante non c'è, se è già stata chiamata, se esce PASSA o BANCAROTTA (che azzera anche il montepremi manche) o se si sbaglia la soluzione.
+  - Una vocale costa 250 € e si può comprare solo con almeno 250 € nel montepremi manche.
+  - Chi indovina sposta il montepremi manche nel montepremi gioco, con un minimo di 500 €. Gli altri azzerano il montepremi manche.
+  - Quando le consonanti sono finite si possono solo comprare vocali o dare la soluzione. Se nessuno può più comprare vocali e tutti sbagliano, la manche finisce e tutti perdono il montepremi manche.
+- **Spicchi MISTERO** (solo nel round 3): se la consonante c'è, puoi prendere 500 € a lettera oppure scoprire una carta, che vale 5000 € oppure BANCAROTTA. Dopo la prima carta scoperta gli spicchi tornano normali.
+- Le lettere accentate valgono come quelle senza accento. Nella soluzione non contano maiuscole, accenti e spazi.
+- Se una soluzione viene rifiutata per un errore di battitura, sulla TV compare il pulsante **"Era giusta: accetta"**.
+- **Vince** chi alla fine ha il montepremi gioco più alto.
+
+## Frasi
+
+Il gioco include circa 160 frasi originali divise per categoria (`js/phrases.js`). Dalla sala d'attesa della TV, con **"✎ Le nostre frasi"**, potete aggiungerne di vostre (formato `CATEGORIA: FRASE`) e anche usare solo quelle.
+
+I valori della ruota si cambiano in `js/wheel.js`.
+
+## Tecnica
+
+- Sito statico (HTML, CSS e JavaScript), senza installazioni né build.
+- TV e telefoni si collegano direttamente con WebRTC tramite [PeerJS](https://peerjs.com/), che usa il suo server pubblico gratuito solo per farli "incontrare". Serve una connessione internet, ma non c'è bisogno di stare sulla stessa rete Wi-Fi.
+- La partita è salvata nel browser della TV: se ricarichi la pagina riprende da dove era.
+- Per provare tutto su un solo computer aggiungi `&local=1` all'indirizzo (es. `tv.html?room=PROVA&local=1` e `play.html?room=PROVA&local=1` in altre schede).
+- Test delle regole: `npm test`.
+
+## Pubblicazione (GitHub Pages)
+
+Nel repository su GitHub: **Settings → Pages → Build and deployment → Source: "Deploy from a branch"**. Scegli il branch e la cartella `/ (root)`, poi salva. Dopo un minuto il gioco è disponibile su `https://<utente>.github.io/<repository>/`.
