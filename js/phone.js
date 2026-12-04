@@ -147,10 +147,10 @@ function actionsHtml(myTurn, p) {
   }
   if (V.phase === 'end') {
     const rank = [...V.players].sort((a, b) => b.game - a.game);
-    return `<div class="info"><h2>${esc(V.message?.text || 'Fine!')}</h2><ol class="ranking">${rank.map((o) => `<li><span>${esc(o.name)}</span><b>${euro(o.game)}</b></li>`).join('')}</ol></div>`;
+    return `<div class="info"><h2>${esc(V.message?.text || 'Fine!')}</h2><ol class="ranking">${rank.map((o) => { const st = V.stats?.[V.players.indexOf(o)]; return `<li><span>${esc(o.name)}${st ? `<small>${st.solved} indovinate${st.avg !== null ? `, media ${st.avg}% scoperto` : ''}</small>` : ''}</span><b>${euro(o.game)}</b></li>`; }).join('')}</ol></div>`;
   }
   if (V.phase === 'mancheEnd') {
-    return `<div class="info"><p class="sol">${esc(V.puzzle?.solution || '')}</p><p>Prossima manche tra poco…</p></div>`;
+    return `<div class="info"><p class="sol">${esc(V.puzzle?.solution || '')}</p>${V.levelNote ? `<p><b>${esc(V.levelNote.text)}</b></p>` : ''}<p>Prossima manche tra poco…</p></div>`;
   }
   if (!myTurn) {
     const who = V.players[V.turn]?.name;

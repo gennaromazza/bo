@@ -239,3 +239,20 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .introbox ul { font-size: 1.6vw; line-height: 1.45; padding-left: 1.2em; }
 .introbox li { margin: .4em 0; }
 .introbox button { font-size: 1.5vw; }
+
+/* difficoltà */
+.levelinfo { margin-left: 1vw; color: #fff; font-weight: 700; }
+.levelinfo .stars { color: var(--gold); letter-spacing: .05em; }
+.levelinfo .stars i { color: rgba(255,255,255,.2); font-style: normal; }
+.levelinfo small { color: var(--muted); font-weight: 400; }
+.diffrow { margin: .2em 0 .8em; }
+.diffrow label { color: #fff; font-size: .8em; margin-bottom: .2em; }
+.diffrow select { font: inherit; font-size: .8em; width: 100%; padding: .5em; border-radius: 10px; background: rgba(0,0,0,.35); color: #fff; border: 2px solid rgba(255,255,255,.25); }
+.diffrow small { font-size: .65em; }
+.diffrow a { color: var(--gold2); }
+.levelnote { font-weight: 800; margin: .3em 0; }
+.levelnote:empty { display: none; }
+.levelnote.up { color: var(--good); }
+.levelnote.down { color: var(--gold2); }
+.ranking li span small { display: block; font-weight: 400; font-size: .7em; color: var(--muted); text-align: left; }
+.ranking li span { text-align: left; }

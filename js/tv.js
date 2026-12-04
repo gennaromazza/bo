@@ -1,6 +1,6 @@
 // Schermo TV: tabellone, ruota e punteggi. È anche l'"arbitro" della partita.
 import * as E from './engine.js';
-import { DEFAULT_PHRASES } from './phrases.js';
+import { DEFAULT_PHRASES, estimateLevel } from './phrases.js';
 import { layoutPhrase } from './board.js';
 import { WHEEL, WEDGE_DEG, drawWheel } from './wheel.js';
 import { Host, randomCode, isLocal } from './net.js';
@@ -23,7 +23,7 @@ if (!/^[A-Z]{4}$/.test(code)) {
 }
 const SAVE_KEY = 'gi-save-' + code;
 
-let S = loadGame() || E.createGame();
+let S = loadGame() || freshGame([]);
 const connPlayer = new Map(); // connId -> id giocatore
 
 function loadGame() {
@@ -38,10 +38,42 @@ function customPhrases() {
   try { return JSON.parse(localStorage.getItem('gi-custom') || '[]'); } catch { return []; }
 }
 function onlyCustom() { return localStorage.getItem('gi-only-custom') === '1'; }
-function phrases() {
-  const c = customPhrases();
+function allPhrases() {
+  const c = customPhrases().map((p) => ({ ...p, level: p.level || estimateLevel(p.text) }));
   if (onlyCustom() && c.length >= 3) return c;
   return [...DEFAULT_PHRASES, ...c];
+}
+// Frasi già uscite nelle partite precedenti: non si ripetono finché non sono quasi finite.
+function seenList() {
+  try { return JSON.parse(localStorage.getItem('gi-seen') || '[]'); } catch { return []; }
+}
+function markSeen(text) {
+  const seen = seenList();
+  if (!seen.includes(text)) { seen.push(text); localStorage.setItem('gi-seen', JSON.stringify(seen)); }
+}
+function phrases() {
+  const all = allPhrases();
+  const seen = new Set(seenList());
+  const fresh = all.filter((p) => !seen.has(p.text.toUpperCase()));
+  if (fresh.length >= 30) return fresh;
+  localStorage.setItem('gi-seen', '[]');
+  return all;
+}
+
+// ---------- difficoltà ----------
+// 'auto' = si adatta alla bravura dei giocatori; '1'..'5' = livello fisso.
+function diffSetting() { return localStorage.getItem('gi-diff') || 'auto'; }
+function learnedLevel() { const n = Number(localStorage.getItem('gi-level')); return n >= 1 && n <= 5 ? n : 2; }
+function applyDifficulty(g) {
+  const d = diffSetting();
+  g.adaptive = d === 'auto';
+  g.level = d === 'auto' ? learnedLevel() : Number(d);
+}
+function freshGame(players) {
+  const g = E.createGame();
+  players.forEach((p) => E.addPlayer(g, p.id, p.name));
+  applyDifficulty(g);
+  return g;
 }
 
 // ---------- rete ----------
@@ -92,6 +124,8 @@ function broadcast() {
 }
 
 function update() {
+  if (S.puzzle) markSeen(S.puzzle.text);
+  if (S.adaptive && S.phase !== 'lobby') localStorage.setItem('gi-level', String(S.level));
   saveGame();
   render();
   broadcast();
@@ -227,6 +261,8 @@ function render() {
   $('#roundInfo').textContent = v.phase === 'play' || v.phase === 'mancheEnd'
     ? `Round ${v.round} di 3 · ${v.roundType === 'fast' ? 'Veloce' : 'Classico'} · Manche ${v.mancheInRound + 1} di ${v.players.length}`
     : v.phase === 'end' ? 'Partita finita' : '';
+  $('#levelInfo').innerHTML = v.phase === 'lobby' ? '' : `Difficoltà <span class="stars">${'★'.repeat(v.level)}<i>${'★'.repeat(5 - v.level)}</i></span>${v.adaptive ? ' <small>auto</small>' : ''}`;
+  $('#learned').textContent = `Livello raggiunto finora: ${Math.round(learnedLevel())} su 5`;
 
   // tabellone
   const newly = renderBoard($('#board'), v.puzzle);
@@ -278,6 +314,8 @@ function render() {
   if (v.phase === 'mancheEnd') {
     $('#solutionText').textContent = v.puzzle.solution;
     $('#mancheWinner').textContent = v.message?.text || '';
+    $('#levelNote').textContent = v.levelNote?.text || '';
+    $('#levelNote').className = 'levelnote ' + (v.levelNote ? (v.levelNote.dir > 0 ? 'up' : 'down') : '');
     $('#nextCount').textContent = nextLeft || NEXT_MANCHE_DELAY;
   }
   scheduleNext();
@@ -286,7 +324,12 @@ function render() {
   $('#endScreen').hidden = v.phase !== 'end';
   if (v.phase === 'end') {
     const rank = [...v.players].sort((a, b) => b.game - a.game);
-    $('#ranking').innerHTML = rank.map((p, i) => `<li class="r${i}"><span>${['🥇', '🥈', '🥉', '4°'][i]} ${esc(p.name)}</span><b>${euro(p.game)}</b></li>`).join('');
+    $('#ranking').innerHTML = rank.map((p, i) => {
+      const st = v.stats[v.players.indexOf(p)];
+      const info = st.solved ? `${st.solved} ${st.solved === 1 ? 'frase indovinata' : 'frasi indovinate'}, in media con il ${st.avg}% di lettere scoperte` : 'nessuna frase indovinata';
+      return `<li class="r${i}"><span>${['🥇', '🥈', '🥉', '4°'][i]} ${esc(p.name)}<small>${info}</small></span><b>${euro(p.game)}</b></li>`;
+    }).join('');
+    $('#endLevel').textContent = v.adaptive ? `Difficoltà raggiunta: livello ${v.level} su 5. La prossima partita riparte da qui.` : '';
     $('#endTitle').textContent = v.message?.text || 'Fine!';
   }
 }
@@ -347,14 +390,16 @@ document.addEventListener('click', (e) => {
 $('#startBtn').onclick = () => {
   unlockAudio();
   localStorage.setItem('gi-fast', $('#fastChk').checked ? '1' : '0');
+  localStorage.setItem('gi-diff', $('#diffSel').value);
+  applyDifficulty(S);
   if (E.startGame(S, phrases(), Math.random, { fastRound: $('#fastChk').checked })) { sfx.start(); update(); }
 };
 $('#nextBtn').onclick = () => goNext();
 $('#acceptBtn').onclick = () => { E.acceptLastWrong(S); sfx.win(); update(); };
-$('#newGameBtn').onclick = () => { const players = S.players; S = E.createGame(); players.forEach((p) => E.addPlayer(S, p.id, p.name)); update(); };
+$('#newGameBtn').onclick = () => { S = freshGame(S.players); update(); };
 $('#quitBtn').onclick = () => {
   if (!confirm('Vuoi interrompere la partita e tornare alla sala d\'attesa? I punteggi andranno persi.')) return;
-  const players = S.players; S = E.createGame(); players.forEach((p) => E.addPlayer(S, p.id, p.name)); update();
+  S = freshGame(S.players); update();
 };
 $('#muteBtn').onclick = () => { setMuted(!isMuted()); $('#muteBtn').textContent = isMuted() ? '🔇' : '🔊'; };
 $('#fsBtn').onclick = () => { unlockAudio(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
@@ -377,7 +422,7 @@ $('#phraseSave').onclick = () => {
     if (!m) { errs.push(`Riga ${n + 1}: scrivi "CATEGORIA: FRASE"`); return; }
     const text = m[2].toUpperCase().replace(/\s+/g, ' ').trim();
     if (!layoutPhrase(text)) { errs.push(`Riga ${n + 1}: frase troppo lunga per il tabellone`); return; }
-    out.push({ category: m[1].trim().toUpperCase().slice(0, 30), text });
+    out.push({ category: m[1].trim().toUpperCase().slice(0, 30), text, level: estimateLevel(text) });
   });
   if (errs.length) { $('#phraseErr').textContent = errs.join(' · '); return; }
   localStorage.setItem('gi-custom', JSON.stringify(out));
@@ -386,5 +431,7 @@ $('#phraseSave').onclick = () => {
 };
 
 $('#fastChk').checked = localStorage.getItem('gi-fast') !== '0';
+$('#diffSel').value = diffSetting();
+$('#resetLevel').onclick = () => { localStorage.setItem('gi-level', '2'); render(); };
 drawQR();
 render();

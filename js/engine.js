@@ -36,6 +36,9 @@ export function createGame() {
     winner: null, // giocatore che ha indovinato la manche
     typing: false,
     seq: 0,
+    level: 2, // difficoltà delle frasi, da 1 a 5 (numero con la virgola)
+    adaptive: true, // se true la difficoltà si adatta alla bravura dei giocatori
+    levelNote: null, // spiegazione dell'ultimo cambio di difficoltà
   };
 }
 
@@ -48,7 +51,7 @@ export function addPlayer(s, id, name) {
   if (existing) { existing.name = name || existing.name; return existing; }
   if (s.phase !== 'lobby') return null;
   if (s.players.length >= MAX_PLAYERS) return null;
-  const p = { id, name: (name || 'Giocatore').slice(0, 16), manche: 0, game: 0 };
+  const p = { id, name: (name || 'Giocatore').slice(0, 16), manche: 0, game: 0, solved: 0, fracSum: 0 };
   s.players.push(p);
   return p;
 }
@@ -63,18 +66,59 @@ function msg(s, text, kind = 'info') {
   s.seq++;
 }
 
+export const MIN_LEVEL = 1;
+export const MAX_LEVEL = 5;
+
+// Sceglie una frase non ancora uscita, del livello più vicino a quello attuale.
 function pickPhrase(s, phrases, rng) {
   let pool = phrases.filter((p) => !s.usedPhrases.includes(p.text));
   if (!pool.length) { s.usedPhrases = []; pool = phrases; }
+  const target = Math.round(s.level ?? 2);
+  for (let d = 0; d <= MAX_LEVEL; d++) {
+    const sub = pool.filter((p) => Math.abs((p.level || 3) - target) === d);
+    if (sub.length) {
+      const p = sub[rand(rng, sub.length)];
+      s.usedPhrases.push(p.text);
+      return p;
+    }
+  }
   const p = pool[rand(rng, pool.length)];
   s.usedPhrases.push(p.text);
   return p;
 }
 
+// Quota di lettere già scoperte sul tabellone (0..1).
+function revealedFraction(s) {
+  let tot = 0;
+  let rev = 0;
+  s.puzzle.cells.forEach((c, i) => {
+    if (c.ch && baseLetter(c.ch)) { tot++; if (s.puzzle.revealed[i]) rev++; }
+  });
+  return tot ? rev / tot : 1;
+}
+
+// Adatta la difficoltà: se si indovina con poche lettere scoperte la frase era
+// troppo facile e il livello sale; se serve quasi tutto (o nessuno indovina) scende.
+// frac = lettere scoperte al momento della soluzione; null = nessuno ha indovinato.
+export function adaptLevel(s, frac, fast) {
+  s.levelNote = null;
+  if (s.adaptive === false) return 0;
+  let delta;
+  if (frac === null) delta = -1;
+  else if (fast) delta = frac < 0.2 ? 1 : frac < 0.35 ? 0.5 : frac <= 0.6 ? 0 : frac <= 0.8 ? -0.5 : -1;
+  else delta = frac < 0.35 ? 1 : frac < 0.5 ? 0.5 : frac <= 0.75 ? 0 : frac <= 0.9 ? -0.5 : -1;
+  const before = Math.round(s.level);
+  s.level = Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, s.level + delta));
+  const after = Math.round(s.level);
+  if (after > before) s.levelNote = { dir: 1, text: `Troppo facile per voi! La difficoltà sale al livello ${after}.` };
+  else if (after < before) s.levelNote = { dir: -1, text: `Questa era tosta: la difficoltà scende al livello ${after}.` };
+  return delta;
+}
+
 export function startGame(s, phrases, rng = Math.random, { fastRound = true } = {}) {
   if (s.players.length < 2) return false;
   s.fastRound = fastRound;
-  s.players.forEach((p) => { p.manche = 0; p.game = 0; });
+  s.players.forEach((p) => { p.manche = 0; p.game = 0; p.solved = 0; p.fracSum = 0; });
   s.round = 1;
   s.mancheInRound = 0;
   s.mancheCount = 0;
@@ -89,6 +133,7 @@ function startManche(s, phrases, rng) {
   s.puzzle = {
     text: p.text.toUpperCase(),
     category: p.category,
+    level: p.level || 3,
     cells,
     // la punteggiatura (apostrofi, ecc.) è visibile da subito
     revealed: cells.map((c) => c.ch !== null && baseLetter(c.ch) === null),
@@ -170,6 +215,10 @@ function endMancheWon(s, idx) {
     won = Math.max(p.manche, MIN_WIN);
     p.game += won;
   }
+  const frac = revealedFraction(s);
+  p.solved = (p.solved || 0) + 1;
+  p.fracSum = (p.fracSum || 0) + frac;
+  adaptLevel(s, frac, roundType(s) === 'fast');
   s.players.forEach((pl) => { pl.manche = 0; });
   s.puzzle.revealed = s.puzzle.revealed.map((_, i) => s.puzzle.cells[i].ch !== null);
   s.phase = 'mancheEnd';
@@ -211,6 +260,7 @@ export function act(s, idx, action, rng = Math.random) {
     if (roundType(s) === 'classic' && mustSolve(s, idx)) {
       s.failStreak++;
       if (s.failStreak >= s.players.length) {
+        adaptLevel(s, null, false);
         s.players.forEach((pl) => { pl.manche = 0; });
         s.puzzle.revealed = s.puzzle.revealed.map((_, i) => s.puzzle.cells[i].ch !== null);
         s.phase = 'mancheEnd';
@@ -345,6 +395,10 @@ export function publicView(s) {
     round: s.round,
     roundType: s.round ? roundType(s) : null,
     fastRound: s.fastRound !== false,
+    level: Math.round(s.level ?? 2),
+    adaptive: s.adaptive !== false,
+    levelNote: s.phase === 'mancheEnd' ? s.levelNote : null,
+    stats: s.players.map((p) => ({ solved: p.solved || 0, avg: p.solved ? Math.round((100 * p.fracSum) / p.solved) : null })),
     mancheInRound: s.mancheInRound,
     turn: s.turn,
     step: s.step,

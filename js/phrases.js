@@ -1,4 +1,6 @@
-// Frasi originali del gioco. Formato: [categoria, frase].
+// Frasi originali del gioco. Formato: [categoria, frase, livello?].
+// Livello di difficoltà da 1 (facilissima) a 5 (difficilissima). Se manca, vale
+// il livello predefinito della categoria (vedi CATEGORY_LEVEL).
 // Puoi aggiungere frasi tue dalla schermata della TV (vengono salvate nel browser).
 const RAW = [
   // Proverbi
@@ -176,4 +178,163 @@ const RAW = [
   ['Sentimenti', 'GELOSIA SENZA MOTIVO'],
 ];
 
-export const DEFAULT_PHRASES = RAW.map(([category, text]) => ({ category: category.toUpperCase(), text }));
+// Frasi più impegnative, con livello esplicito.
+const HARD = [
+  // ---- livello 3 ----
+  ['Proverbio', 'CHI HA TEMPO NON ASPETTI TEMPO', 3],
+  ['Proverbio', 'IL SAPERE NON OCCUPA SPAZIO', 3],
+  ['Proverbio', 'LA GATTA FRETTOLOSA FECE I GATTINI CIECHI', 3],
+  ['Proverbio', 'OGNI LASCIATA È PERSA', 3],
+  ['Proverbio', 'TANTO VA LA GATTA AL LARDO CHE CI LASCIA LO ZAMPINO', 3],
+  ['Modo di dire', 'PIANGERE LACRIME DI COCCODRILLO', 3],
+  ['Modo di dire', 'ESSERE UN TOPO DI BIBLIOTECA', 3],
+  ['Modo di dire', 'AVERE LA LUNA STORTA', 3],
+  ['Modo di dire', 'ESSERE IN BOLLETTA', 3],
+  ['Modo di dire', 'NON CAVARE UN RAGNO DAL BUCO', 3],
+  ['In cucina', 'CANNOLI SICILIANI CON LA RICOTTA', 3],
+  ['In cucina', 'ARANCINI AL RAGÙ', 3],
+  ['In cucina', 'PESTO ALLA GENOVESE', 3],
+  ['In cucina', 'ZUPPA DI CECI E CASTAGNE', 3],
+  ['Geografia', 'DESERTO DEL SAHARA', 3],
+  ['Geografia', 'CASCATE DEL NIAGARA', 3],
+  ['Geografia', 'MURAGLIA CINESE', 3],
+  ['Geografia', 'CANALI DI VENEZIA', 3],
+  ['Geografia', 'VULCANI DELLE EOLIE', 3],
+  ['Scienza', 'SISTEMA SOLARE', 3],
+  ['Scienza', 'ESPERIMENTO DI CHIMICA', 3],
+  ['Scienza', 'ECLISSI TOTALE DI SOLE', 3],
+  ['Musica', 'CONCERTO ROCK ALLO STADIO', 3],
+  ['Musica', 'KARAOKE TRA AMICI', 3],
+  ['Musica', 'ORCHESTRA SINFONICA', 3],
+  ['Animali', 'RICCIO DI MARE', 3],
+  ['Animali', 'CIGNI SUL LAGO', 3],
+  ['Animali', 'LUMACA CON IL GUSCIO', 3],
+  ['In vacanza', 'OSTELLO PER GIOVANI', 3],
+  ['In vacanza', 'BAGNO NELLE TERME', 3],
+  ['In casa', 'BAULE DEL NONNO', 3],
+  ['In città', "EDICOLA ALL'ANGOLO", 3],
+  ['Feste', 'PRESEPE VIVENTE IN PAESE', 3],
+  // ---- livello 4 ----
+  ['Proverbio', 'CHI NASCE TONDO NON PUÒ MORIR QUADRATO', 4],
+  ['Proverbio', 'CHI DISPREZZA COMPRA', 4],
+  ['Modo di dire', 'PRENDERE LUCCIOLE PER LANTERNE', 4],
+  ['Modo di dire', 'FARE IL BASTIAN CONTRARIO', 4],
+  ['Modo di dire', 'ANDARE A CARTE QUARANTOTTO', 4],
+  ['Modo di dire', 'ESSERE UNA CASSANDRA', 4],
+  ['In cucina', 'SFOGLIATELLE RICCE NAPOLETANE', 4],
+  ['In cucina', 'BACCALÀ MANTECATO', 4],
+  ['In cucina', 'FRITTO MISTO DI PARANZA', 4],
+  ['In cucina', 'RISOTTO ALLA MILANESE', 4],
+  ['Natura', 'GHIACCIAIO CHE SI SCIOGLIE', 4],
+  ['Natura', 'NEBBIA FITTA IN PIANURA', 4],
+  ['Natura', 'GROTTA CON STALATTITI', 4],
+  ['Natura', 'MUSCHIO SUI TRONCHI', 4],
+  ['Animali', 'GUFO REALE APPOLLAIATO', 4],
+  ['Animali', 'FENICOTTERI ROSA NELLO STAGNO', 4],
+  ['Animali', 'ISTRICE SPINOSO', 4],
+  ['Animali', 'CAMALEONTE MIMETIZZATO', 4],
+  ['Animali', 'GHIRO IN LETARGO', 4],
+  ['Animali', 'PIPISTRELLI NELLA GROTTA', 4],
+  ['Mestieri', 'SOMMELIER CHE ASSAGGIA IL VINO', 4],
+  ['Mestieri', 'APICOLTORE CON LE ARNIE', 4],
+  ['Mestieri', 'RESTAURATORE DI AFFRESCHI', 4],
+  ['Mestieri', 'ORAFO CHE INCASTONA UNO ZAFFIRO', 4],
+  ['Sport', 'ARRAMPICATA SU GHIACCIO', 4],
+  ['Sport', 'REGATA VELICA IN BURRASCA', 4],
+  ['Sport', 'SCHERMA CON LA SCIABOLA', 4],
+  ['Sport', 'PALLANUOTO IN PISCINA', 4],
+  ['In casa', 'MOBILE DI ANTIQUARIATO', 4],
+  ['In casa', 'CASSAPANCA IN SOFFITTA', 4],
+  ['In casa', 'TERMOSIFONE CHE GORGOGLIA', 4],
+  ['In città', 'PISTA CICLABILE AFFOLLATA', 4],
+  ['In città', "CAMPANILE CON L'OROLOGIO", 4],
+  ['Feste', 'SAGRA DELLA PORCHETTA', 4],
+  ['Feste', 'PROCESSIONE DEL SANTO PATRONO', 4],
+  ['Scienza', 'MICROSCOPIO ELETTRONICO', 4],
+  ['Scienza', 'TAVOLA PERIODICA DEGLI ELEMENTI', 4],
+  ['Scienza', 'BUCO NERO SUPERMASSICCIO', 4],
+  ['Geografia', 'FIORDI DELLA NORVEGIA', 4],
+  ['Geografia', 'ARCIPELAGO DELLA MADDALENA', 4],
+  ['Geografia', 'STRETTO DI GIBILTERRA', 4],
+  ['Musica', 'CONTRABBASSO A CORDE', 4],
+  ['Musica', 'ASSOLO DI SASSOFONO', 4],
+  ['In vacanza', 'ESCURSIONE SUL GHIACCIAIO', 4],
+  ['In vacanza', 'SAFARI FOTOGRAFICO IN KENYA', 4],
+  ['Oggetti', 'CAVATAPPI ARRUGGINITO', 4],
+  ['Oggetti', 'CANNOCCHIALE DA PIRATA', 4],
+  ['Oggetti', 'PORTACHIAVI FOSFORESCENTE', 4],
+  // ---- livello 5 ----
+  ['Modo di dire', 'FARE LO GNORRI', 5],
+  ['Modo di dire', 'ANDARE IN BRODO DI GIUGGIOLE', 5],
+  ['Modo di dire', 'FARE UN QUARANTOTTO', 5],
+  ['Modo di dire', 'ESSERE UNA CATTEDRALE NEL DESERTO', 5],
+  ['Modo di dire', 'FARE IL PESCE IN BARILE', 5],
+  ['Natura', 'CORBEZZOLO IN FIORE', 5],
+  ['Natura', 'GIUGGIOLE MATURE', 5],
+  ['Natura', 'FUMAROLE SULFUREE', 5],
+  ['Natura', 'LICHENI SULLE ROCCE', 5],
+  ['Oggetti', 'ACCHIAPPASOGNI', 5],
+  ['Oggetti', 'CLESSIDRA DI VETRO SOFFIATO', 5],
+  ['Oggetti', 'GRAMMOFONO A MANOVELLA', 5],
+  ['Oggetti', 'TEMPERAMATITE', 5],
+  ['Oggetti', 'CAVALLETTO DEL PITTORE', 5],
+  ['Animali', 'ORNITORINCO', 5],
+  ['Animali', 'FORMICHIERE GIGANTE', 5],
+  ['Animali', 'STAMBECCHI SUI DIRUPI', 5],
+  ['Animali', 'PESCE PALLA', 5],
+  ['Animali', 'GAZZA LADRA', 5],
+  ['In cucina', 'PIZZOCCHERI VALTELLINESI', 5],
+  ['In cucina', 'CRESCENTINE CON LO STRACCHINO', 5],
+  ['In cucina', 'ZABAIONE AL MARSALA', 5],
+  ['In cucina', 'CIAMBELLONE ALLO YOGURT', 5],
+  ['In cucina', 'QUAGLIE ALLO SPIEDO', 5],
+  ['In cucina', 'FRIGGITELLI IN PADELLA', 5],
+  ['Mestieri', 'MANISCALCO CHE FERRA IL CAVALLO', 5],
+  ['Mestieri', 'CALZOLAIO CON LA LESINA', 5],
+  ['Mestieri', 'SPAZZACAMINO SUL TETTO', 5],
+  ['Mestieri', 'CARTOGRAFO CON IL COMPASSO', 5],
+  ['Sport', 'BOB A QUATTRO', 5],
+  ['Sport', 'SALTO TRIPLO', 5],
+  ['Sport', 'KAYAK NELLE RAPIDE', 5],
+  ['Sport', 'JUDO CINTURA NERA', 5],
+  ['Scienza', 'FOTOSINTESI CLOROFILLIANA', 5],
+  ['Scienza', 'GRAVITÀ ZERO', 5],
+  ['Scienza', 'IDROGENO E OSSIGENO', 5],
+  ['Geografia', 'KILIMANGIARO INNEVATO', 5],
+  ['Geografia', 'FIUME YANGTZE', 5],
+  ['Musica', 'XILOFONO COLORATO', 5],
+  ['Musica', 'CORNAMUSA SCOZZESE', 5],
+  ['Musica', 'CLAVICEMBALO BAROCCO', 5],
+  ['In vacanza', 'BIVACCO IN QUOTA', 5],
+  ['In casa', 'GIRADISCHI VINTAGE', 5],
+];
+
+// Livello predefinito per le frasi senza livello esplicito.
+const CATEGORY_LEVEL = {
+  'Proverbio': 1, 'Modo di dire': 2, 'In cucina': 2, 'Feste': 2, 'A scuola': 2, 'Natura': 2,
+  'Animali': 2, 'Sentimenti': 2, 'In vacanza': 3, 'In casa': 3, 'Mestieri': 3, 'Sport': 3,
+  'In città': 3, 'Oggetti': 3,
+};
+
+const RARE = new Set('BFGHJKQVWXYZ'.split(''));
+
+// Stima della difficoltà per le frasi scritte dai giocatori.
+export function estimateLevel(text) {
+  const letters = text.normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
+  const words = text.trim().split(/\s+/);
+  const rare = [...letters].filter((l) => RARE.has(l)).length / Math.max(1, letters.length);
+  const avg = letters.length / Math.max(1, words.length);
+  let score = 3;
+  if (letters.length < 12) score += 0.5;
+  if (letters.length > 25) score -= 0.5;
+  if (rare > 0.15) score += 0.5;
+  if (avg > 8) score += 0.5;
+  if (avg < 4.5) score -= 0.5;
+  return Math.max(1, Math.min(5, Math.round(score)));
+}
+
+export const DEFAULT_PHRASES = [...RAW, ...HARD].map(([category, text, level]) => ({
+  category: category.toUpperCase(),
+  text,
+  level: level || CATEGORY_LEVEL[category] || 3,
+}));

@@ -26,9 +26,16 @@ L'app fa da conduttore: conosce la frase, rivela le lettere, calcola i premi e p
 - Se una soluzione viene rifiutata per un errore di battitura, sulla TV compare il pulsante **"Era giusta: accetta"**.
 - **Vince** chi alla fine ha il montepremi gioco più alto.
 
-## Frasi
+## Frasi e difficoltà
 
-Il gioco include circa 160 frasi originali divise per categoria (`js/phrases.js`). Dalla sala d'attesa della TV, con **"✎ Le nostre frasi"**, potete aggiungerne di vostre (formato `CATEGORIA: FRASE`) e anche usare solo quelle.
+Il gioco include 283 frasi originali (`js/phrases.js`), ognuna con un **livello di difficoltà da 1 a 5**.
+
+- **Difficoltà automatica** (predefinita): quando qualcuno indovina, l'app guarda quante lettere erano già scoperte. Se avete indovinato con poche lettere la frase era troppo facile e il livello sale. Se ne servivano quasi tutte, o nessuno ha indovinato, scende. Il livello raggiunto viene ricordato dalla TV per le partite successive.
+- In sala d'attesa potete scegliere anche un **livello fisso** (da ★ a ★★★★★) oppure "ricomincia da facile".
+- Le frasi già uscite non si ripetono finché non sono quasi finite.
+- A fine partita, per ogni giocatore, si vedono le frasi indovinate e la percentuale media di lettere scoperte.
+
+Dalla sala d'attesa della TV, con **"✎ Le nostre frasi"**, potete aggiungerne di vostre (formato `CATEGORIA: FRASE`). La loro difficoltà viene stimata in automatico.
 
 I valori della ruota si cambiano in `js/wheel.js`.
 

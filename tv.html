@@ -11,7 +11,7 @@
 <body class="tv">
 <header class="tvhead">
   <div class="logo">GIRA <span>&amp;</span> INDOVINA</div>
-  <div id="roundInfo" class="roundinfo"></div>
+  <div class="roundinfo"><span id="roundInfo"></span> <span id="levelInfo" class="levelinfo"></span></div>
   <div class="tools">
     <span class="code">Stanza <b id="roomCodeSmall"></b></span>
     <button id="muteBtn" title="Audio">🔊</button>
@@ -58,6 +58,18 @@
         <h2>Concorrenti</h2>
         <ul id="lobbyPlayers" class="lobbyplayers"></ul>
         <button id="startBtn" class="big">Inizia la partita</button>
+        <div class="diffrow">
+          <label for="diffSel">Difficoltà delle frasi</label>
+          <select id="diffSel">
+            <option value="auto">Automatica: si adatta a quanto siete bravi</option>
+            <option value="1">★ Facilissima</option>
+            <option value="2">★★ Facile</option>
+            <option value="3">★★★ Media</option>
+            <option value="4">★★★★ Difficile</option>
+            <option value="5">★★★★★ Da esperti</option>
+          </select>
+          <small class="muted"><span id="learned"></span> · <a href="#" id="resetLevel">ricomincia da facile</a></small>
+        </div>
         <label class="chk"><input type="checkbox" id="fastChk" checked> Round 1 veloce (si scoprono le caselle, senza ruota). Se lo togli, si gira la ruota in tutti e 3 i round.</label>
         <button id="phrasesBtn" class="small ghost">✎ Le nostre frasi</button>
         <p class="muted small-t">Da 2 a 4 concorrenti. Siete di più? Formate squadre e collegate un telefono per squadra.</p>
@@ -79,6 +91,7 @@
 <div id="mancheEnd" class="banner" hidden>
   <div class="solution" id="solutionText"></div>
   <div id="mancheWinner"></div>
+  <div id="levelNote" class="levelnote"></div>
   <button id="nextBtn" class="small">Avanti ▶ (<span id="nextCount"></span>)</button>
 </div>
 
@@ -87,6 +100,7 @@
   <div class="lobbybox endbox">
     <h1 id="endTitle"></h1>
     <ol id="ranking" class="ranking"></ol>
+    <p id="endLevel" class="muted"></p>
     <button id="newGameBtn" class="big">Nuova partita</button>
   </div>
 </div>

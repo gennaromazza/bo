@@ -1,7 +1,7 @@
 // Simulazioni casuali di partite intere: verifica che il gioco arrivi sempre alla fine
 // e che le regole principali siano rispettate.
 import assert from 'node:assert/strict';
-import { createGame, addPlayer, startGame, act, spinDone, nextManche, publicView, VOWEL_COST } from '../js/engine.js';
+import { createGame, addPlayer, startGame, act, spinDone, nextManche, publicView, adaptLevel, VOWEL_COST } from '../js/engine.js';
 import { DEFAULT_PHRASES } from '../js/phrases.js';
 import { CONSONANTS, VOWEL_LIST } from '../js/board.js';
 
@@ -86,5 +86,29 @@ for (let seed = 1; seed <= 300; seed++) play(seed, 2 + (seed % 3));
   act(s, u, { type: 'solve', text: 'TORTA TATA' });
   assert.equal(s.players[u].game, 500 + (u === 0 ? 1000 : 0));
   assert.equal(s.players[t].manche, 0);
+}
+// Difficoltà adattiva
+{
+  const s = createGame();
+  assert.equal(s.level, 2);
+  adaptLevel(s, 0.2, false); // indovinata con pochissime lettere: troppo facile
+  assert.equal(s.level, 3);
+  assert.equal(s.levelNote.dir, 1);
+  adaptLevel(s, 0.6, false); // giusta: resta
+  assert.equal(s.level, 3);
+  adaptLevel(s, null, false); // nessuno indovina: scende
+  assert.equal(s.level, 2);
+  for (let i = 0; i < 10; i++) adaptLevel(s, 0.1, false);
+  assert.equal(s.level, 5); // non supera il massimo
+  s.adaptive = false;
+  adaptLevel(s, null, false);
+  assert.equal(s.level, 5); // livello fisso se l'adattamento è spento
+  // la scelta della frase rispetta il livello
+  const pool = [1, 2, 3, 4, 5].flatMap((lv) => [0, 1, 2].map((k) => ({ category: 'T', text: `FRASE ${lv} N${k}`, level: lv })));
+  const g = createGame(); addPlayer(g, 'a', 'A'); addPlayer(g, 'b', 'B');
+  g.level = 4; startGame(g, pool);
+  assert.equal(g.puzzle.level, 4);
+  g.level = 1; g.phase = 'mancheEnd'; nextManche(g, pool);
+  assert.equal(g.puzzle.level, 1);
 }
 console.log('Tutti i test superati.');
