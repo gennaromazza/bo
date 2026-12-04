@@ -162,7 +162,7 @@ function actionsHtml(myTurn, p) {
   if (V.step === 'fastPick') {
     const any = V.puzzle.cells.some((c) => c.used && !c.ch);
     return any
-      ? '<div class="info turn"><h2>Tocca a te!</h2><p>Tocca una casella bianca sul tabellone qui sopra per scoprire la lettera.</p></div>'
+      ? '<div class="info turn"><h2>Tocca a te!</h2><p><b>Round veloce: niente ruota.</b> Tocca il <b>numero di una casella bianca</b> sul tabellone qui sopra: la lettera si scopre. Poi potrai dare la soluzione (1000 €).</p><p class="muted">Dal round 2 si gira la ruota e si dicono le lettere.</p></div>'
       : '<div class="info turn"><h2>Tocca a te!</h2><button class="big gold" data-do="solve">Dai la soluzione</button></div>';
   }
   if (V.step === 'fastSolve') {
@@ -190,7 +190,7 @@ function actionsHtml(myTurn, p) {
     const canSpin = V.consonantsLeft;
     const canVowel = p.manche >= VOWEL_COST && V.vowelsLeft;
     const note = !V.consonantsLeft ? '<p class="muted">Le consonanti sono finite: puoi solo comprare vocali o dare la soluzione.</p>' : '';
-    return `<div class="info turn"><h2>Tocca a te!</h2>${note}
+    return `<div class="info turn"><h2>Tocca a te!</h2>${note}<p class="muted">Gira la ruota, poi scegli una consonante: se c'è vinci il valore dello spicchio per ogni lettera.</p>
       <button class="big spin" data-do="spin" ${canSpin ? '' : 'disabled'}>🎡 GIRA LA RUOTA</button>
       <button class="big" data-do="vowel" ${canVowel ? '' : 'disabled'}>Compra una vocale (250 €)</button>
       <button class="big gold" data-do="solve">Dai la soluzione</button></div>`;

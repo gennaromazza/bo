@@ -39,7 +39,9 @@ export function createGame() {
   };
 }
 
-export const roundType = (s) => (s.round === 1 ? 'fast' : 'classic');
+// Tipo del round corrente. Con il round veloce attivo: veloce, classico, classico.
+// Senza: tre round classici. Gli spicchi Mistero valgono sempre nell'ultimo round.
+export const roundType = (s) => (s.round === 1 && s.fastRound !== false ? 'fast' : 'classic');
 
 export function addPlayer(s, id, name) {
   const existing = s.players.find((p) => p.id === id);
@@ -69,8 +71,9 @@ function pickPhrase(s, phrases, rng) {
   return p;
 }
 
-export function startGame(s, phrases, rng = Math.random) {
+export function startGame(s, phrases, rng = Math.random, { fastRound = true } = {}) {
   if (s.players.length < 2) return false;
+  s.fastRound = fastRound;
   s.players.forEach((p) => { p.manche = 0; p.game = 0; });
   s.round = 1;
   s.mancheInRound = 0;
@@ -97,11 +100,11 @@ function startManche(s, phrases, rng) {
   s.lastWrong = null;
   s.typing = false;
   s.phase = 'play';
-  if (s.round === 3 && s.mancheInRound === 0) {
+  if (s.round === ROUNDS && s.mancheInRound === 0) {
     s.mysteryActive = true;
     s.mysteryCards = rng() < 0.5 ? ['5000', 'BANCAROTTA'] : ['BANCAROTTA', '5000'];
   }
-  if (s.round !== 3) s.mysteryActive = false;
+  if (s.round !== ROUNDS) s.mysteryActive = false;
   s.players.forEach((pl) => { pl.manche = 0; });
   s.turn = (s.firstStarter + s.mancheCount) % s.players.length;
   s.step = roundType(s) === 'fast' ? 'fastPick' : 'choose';
@@ -341,6 +344,7 @@ export function publicView(s) {
     players: s.players.map((p) => ({ id: p.id, name: p.name, manche: p.manche, game: p.game })),
     round: s.round,
     roundType: s.round ? roundType(s) : null,
+    fastRound: s.fastRound !== false,
     mancheInRound: s.mancheInRound,
     turn: s.turn,
     step: s.step,

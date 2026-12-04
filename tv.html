@@ -35,6 +35,7 @@
     </div>
     <div id="category" class="category"></div>
     <div id="message" class="message"></div>
+    <div id="hint" class="hint"></div>
     <div id="acceptBox" class="acceptbox" hidden><button id="acceptBtn" class="small"></button></div>
     <div id="calledWrap" class="calledwrap"><div id="called" class="called"></div></div>
   </section>
@@ -57,10 +58,20 @@
         <h2>Concorrenti</h2>
         <ul id="lobbyPlayers" class="lobbyplayers"></ul>
         <button id="startBtn" class="big">Inizia la partita</button>
+        <label class="chk"><input type="checkbox" id="fastChk" checked> Round 1 veloce (si scoprono le caselle, senza ruota). Se lo togli, si gira la ruota in tutti e 3 i round.</label>
         <button id="phrasesBtn" class="small ghost">✎ Le nostre frasi</button>
         <p class="muted small-t">Da 2 a 4 concorrenti. Siete di più? Formate squadre e collegate un telefono per squadra.</p>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Presentazione del round -->
+<div id="roundIntro" class="overlay intro" hidden>
+  <div class="lobbybox introbox">
+    <div id="introTitle" class="introtitle"></div>
+    <ul id="introRules"></ul>
+    <button id="introOk" class="big gold">Si comincia! (<span id="introCount"></span>)</button>
   </div>
 </div>
 

@@ -226,3 +226,16 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .rules { text-align: left; background: rgba(0,0,0,.25); border-radius: 16px; padding: 12px 18px; }
 .rules summary { cursor: pointer; font-weight: 800; }
 .rules li { margin: .5em 0; line-height: 1.4; }
+
+/* spiegazioni */
+.hint { text-align: center; font-size: 1.15vw; color: var(--muted); line-height: 1.35; }
+.hint b { color: #fff; }
+.hint:empty { display: none; }
+.chk { display: flex; gap: .6em; align-items: flex-start; font-size: .75em; margin: .2em 0 .8em; color: #fff; cursor: pointer; }
+.chk input { width: auto; margin: .2em 0 0; transform: scale(1.4); }
+.intro { z-index: 30; }
+.introbox { max-width: 70vw; }
+.introtitle { font-size: 3vw; font-weight: 900; color: var(--gold); text-align: center; margin-bottom: .5em; }
+.introbox ul { font-size: 1.6vw; line-height: 1.45; padding-left: 1.2em; }
+.introbox li { margin: .4em 0; }
+.introbox button { font-size: 1.5vw; }

@@ -262,6 +262,12 @@ function render() {
     .map((l) => `<span class="${v.called.includes(l) ? 'used' : ''} ${'AEIOU'.includes(l) ? 'vow' : ''}">${l}</span>`).join('');
   $('#calledWrap').hidden = v.roundType !== 'classic' || v.phase !== 'play';
 
+  // spiegazione sempre visibile
+  $('#hint').innerHTML = v.phase !== 'play' ? '' : v.roundType === 'fast'
+    ? '<b>Round veloce</b>: niente ruota. Chi è di turno sceglie il <b>numero di una casella</b> e la lettera si scopre. Poi può provare la soluzione: <b>1000 €</b>.'
+    : '<b>Gira la ruota</b>, poi di\' una <b>consonante</b>: se c\'è si scopre da sola e vinci <b>il valore dello spicchio × ogni lettera</b>. Vocale: 250 €.';
+  showIntro(v);
+
   // correzione soluzione
   const lw = v.lastWrong && v.phase === 'play' ? v.lastWrong : null;
   $('#acceptBox').hidden = !lw;
@@ -284,6 +290,38 @@ function render() {
     $('#endTitle').textContent = v.message?.text || 'Fine!';
   }
 }
+
+// ---------- presentazione di ogni round ----------
+let introShown = null;
+let introT = null;
+function showIntro(v) {
+  if (v.phase !== 'play' || v.mancheInRound !== 0) return;
+  const key = `${v.round}-${v.fastRound}`;
+  if (introShown === key) return;
+  introShown = key;
+  const last = v.round === 3;
+  $('#introTitle').textContent = `Round ${v.round} di 3 · ${v.roundType === 'fast' ? 'VELOCE' : 'CLASSICO'}`;
+  const rules = v.roundType === 'fast' ? [
+    'In questo round <b>non si gira la ruota</b>.',
+    'Chi è di turno sceglie sul telefono il <b>numero di una casella</b> e la lettera si scopre.',
+    'Poi può dare la soluzione: se è giusta vince <b>1000 €</b>. Altrimenti tocca al prossimo.',
+    'Dal round 2 si gira la ruota!',
+  ] : [
+    'Al tuo turno puoi: <b>girare la ruota</b>, <b>comprare una vocale</b> (250 €) o <b>dare la soluzione</b>.',
+    'Giri la ruota e poi dici una <b>consonante</b>: se c\'è, <b>si scopre da sola</b> e vinci <b>il valore dello spicchio × ogni volta che compare</b>. Es.: 150 € e 3 lettere = 450 €.',
+    'Se la lettera non c\'è, o esce <b>PASSA</b>, tocca al prossimo. Con <b>BANCAROTTA</b> perdi il montepremi della manche.',
+    'Chi indovina la frase sposta il montepremi della manche nel montepremi di gioco (minimo 500 €).',
+    ...(last ? ['<b>Ultimo round: spicchi MISTERO attivi!</b> 500 € a lettera oppure scopri la carta: 5000 € o BANCAROTTA.'] : []),
+  ];
+  $('#introRules').innerHTML = rules.map((r) => `<li>${r}</li>`).join('');
+  $('#roundIntro').hidden = false;
+  let n = 8;
+  $('#introCount').textContent = n;
+  clearInterval(introT);
+  introT = setInterval(() => { n--; $('#introCount').textContent = n; if (n <= 0) hideIntro(); }, 1000);
+}
+function hideIntro() { clearInterval(introT); $('#roundIntro').hidden = true; }
+$('#introOk').onclick = hideIntro;
 
 // ---------- QR e link ----------
 function joinUrl() {
@@ -308,7 +346,8 @@ document.addEventListener('click', (e) => {
 });
 $('#startBtn').onclick = () => {
   unlockAudio();
-  if (E.startGame(S, phrases())) { sfx.start(); update(); }
+  localStorage.setItem('gi-fast', $('#fastChk').checked ? '1' : '0');
+  if (E.startGame(S, phrases(), Math.random, { fastRound: $('#fastChk').checked })) { sfx.start(); update(); }
 };
 $('#nextBtn').onclick = () => goNext();
 $('#acceptBtn').onclick = () => { E.acceptLastWrong(S); sfx.win(); update(); };
@@ -346,5 +385,6 @@ $('#phraseSave').onclick = () => {
   $('#phrasesModal').hidden = true;
 };
 
+$('#fastChk').checked = localStorage.getItem('gi-fast') !== '0';
 drawQR();
 render();
