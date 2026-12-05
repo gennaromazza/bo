@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b080c">
+<title>Il Castello delle Ombre · Anteprima telefono</title>
+<link rel="stylesheet" href="css/castello.css">
+</head>
+<body class="telefono">
+<div class="tel">
+  <div class="scambio">
+    <button data-ruolo="leale" class="attivo">Vista di un Leale</button>
+    <button data-ruolo="traditore">Vista di un Traditore</button>
+  </div>
+  <p class="spiega">Anteprima: le due schermate hanno lo stesso aspetto, così nessuno nella stanza capisce chi sta scegliendo la vittima.</p>
+
+  <div class="tel-testa"><span class="chi">ANNA</span><span class="ora" id="ora">🕯 1:24</span></div>
+  <div class="tel-titolo">La notte è calata</div>
+  <p class="tel-sotto" id="motto">Nessuno deve vedere il tuo schermo.</p>
+
+  <section class="blocco">
+    <h3>I · IL TUO SOSPETTO</h3>
+    <p>Chi credi che sia un Traditore? Il voto resta anonimo.</p>
+    <div class="scelte" data-gruppo="a"></div>
+  </section>
+
+  <section class="blocco">
+    <h3>II · ACCUSA ANONIMA</h3>
+    <p>Scrivi una frase: domattina verrà letta sulla TV, senza il tuo nome.</p>
+    <textarea rows="2" placeholder="Es. Bruno ieri ha cambiato idea troppo in fretta…"></textarea>
+  </section>
+
+  <section class="blocco" id="terzo"></section>
+</div>
+
+<script>
+const NOMI = ['Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Giulia'];
+function scelte(gruppo) {
+  return NOMI.map((n) => `<button class="scelta" data-g="${gruppo}"><span class="mono">${n[0]}</span>${n}</button>`).join('');
+}
+document.querySelector('[data-gruppo="a"]').innerHTML = scelte('a');
+
+const TERZO = {
+  leale: `<h3>III · IL PRESENTIMENTO</h3>
+    <p>Chi cadrà stanotte? Se indovini guadagni punti "sesto senso".</p>
+    <div class="scelte">${scelte('c')}</div>
+    <p style="margin-top:10px">Un pensiero per te (lo vedi solo tu):</p>
+    <input placeholder="Note personali…">`,
+  traditore: `<h3>III · LA SCELTA DEI TRADITORI</h3>
+    <p>Scegliete insieme chi non vedrà l'alba. Vale la scelta su cui siete d'accordo.</p>
+    <div class="scelte">${scelte('c')}</div>
+    <p style="margin-top:10px">Consiglio segreto con Dario:</p>
+    <div class="chat"><div><b>DARIO</b>Giulia ci sta guardando troppo, togliamola di mezzo.</div></div>
+    <input placeholder="Scrivi all'altro Traditore…">`,
+};
+function ruolo(r) {
+  document.querySelectorAll('[data-ruolo]').forEach((b) => b.classList.toggle('attivo', b.dataset.ruolo === r));
+  document.getElementById('terzo').innerHTML = TERZO[r];
+}
+ruolo('leale');
+document.addEventListener('click', (e) => {
+  const r = e.target.closest('[data-ruolo]');
+  if (r) { ruolo(r.dataset.ruolo); return; }
+  const s = e.target.closest('.scelta');
+  if (s) { document.querySelectorAll(`.scelta[data-g="${s.dataset.g}"]`).forEach((x) => x.classList.remove('sel')); s.classList.add('sel'); navigator.vibrate?.(30); }
+});
+let t = 84;
+setInterval(() => { t = t > 0 ? t - 1 : 90; document.getElementById('ora').textContent = `🕯 ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }, 1000);
+</script>
+</body>
+</html>

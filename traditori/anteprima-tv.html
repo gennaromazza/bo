@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Castello delle Ombre · Anteprima TV</title>
+<link rel="stylesheet" href="css/castello.css">
+</head>
+<body>
+<div class="scena">
+  <div class="cielo" id="cielo"></div>
+  <div class="luna" id="luna"></div>
+  <svg class="castello" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 600 L0 520 Q400 440 800 470 T1600 500 L1600 600 Z"/>
+    <!-- mura con merli -->
+    <path d="M340 600 V390 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 H1060 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 V600 Z"/>
+    <!-- torre sinistra -->
+    <path d="M290 600 V230 h10 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h10 V600 Z"/>
+    <path d="M285 214 L360 95 L435 214 Z"/>
+    <!-- torre destra -->
+    <path d="M1170 600 V250 h10 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h10 V600 Z"/>
+    <path d="M1165 234 L1240 120 L1315 234 Z"/>
+    <!-- mastio centrale -->
+    <path d="M640 600 V280 h300 V600 Z"/>
+    <path d="M630 290 L790 190 L950 290 Z"/>
+    <path d="M750 300 V110 h80 V300 Z"/>
+    <path d="M740 118 L790 10 L840 118 Z"/>
+    <path d="M690 600 v-80 a35 35 0 0 1 70 0 v80 Z" fill="#000"/>
+    <!-- finestre -->
+    <rect class="finestra" x="350" y="300" width="14" height="26" rx="7"/>
+    <rect class="finestra f2" x="782" y="160" width="16" height="30" rx="8"/>
+    <rect class="finestra f3" x="1232" y="320" width="14" height="26" rx="7"/>
+    <rect class="finestra f4" x="880" y="360" width="14" height="24" rx="7"/>
+  </svg>
+  <div class="nebbia n2"></div>
+  <div class="nebbia"></div>
+  <div class="braci" id="braci"></div>
+  <div class="candele" id="candele"></div>
+  <div class="vignetta"></div>
+  <div class="lampo rosso" id="lampoRosso"></div>
+  <div class="lampo oro" id="lampoOro"></div>
+
+  <header class="testata">
+    <h1 class="titolo">IL CASTELLO DELLE OMBRE</h1>
+    <svg class="fregio" viewBox="0 0 300 16"><path d="M0 8 H120 M180 8 H300 M130 8 l10 -6 l10 6 l10 -6 l10 6 M130 8 l10 6 l10 -6 l10 6 l10 -6"/></svg>
+    <div class="sottotitolo" id="sottotitolo">Notte 2 · 6 anime nel castello</div>
+  </header>
+
+  <!-- NOTTE -->
+  <section class="centro" id="sNotte">
+    <h2 class="annuncio">Cala la notte sul castello</h2>
+    <div class="sussurro" id="sussurro"></div>
+    <div class="conto">
+      <svg viewBox="0 0 100 100"><circle class="base" cx="50" cy="50" r="44"/><circle class="arco" id="arco" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+      <div class="num" id="contoNum">1:30</div>
+    </div>
+  </section>
+
+  <!-- COLAZIONE -->
+  <section class="centro" id="sColazione" hidden>
+    <h2 class="annuncio" id="colTitolo">La colazione è servita</h2>
+    <div class="sussurro" id="colSotto"></div>
+  </section>
+
+  <!-- SOSPETTI -->
+  <section class="pannello" id="sSospetti" hidden>
+    <div>
+      <h2>Il termometro dei sospetti</h2>
+      <div class="barre" id="barre"></div>
+    </div>
+    <div>
+      <h2>Accuse anonime della notte</h2>
+      <div class="pergamene" id="pergamene"></div>
+    </div>
+  </section>
+
+  <!-- RIVELAZIONE -->
+  <section class="centro" id="sRivela" hidden style="top: 57%">
+    <h2 class="annuncio" id="rivTitolo" style="font-size:2.6vw">Il castello ha deciso. Bruno è bandito.</h2>
+    <div class="sussurro" id="rivSotto">Bruno, rivela chi sei davvero…</div>
+    <div class="carta-wrap"><div class="carta" id="carta">
+      <div class="faccia dorso"></div>
+      <div class="faccia fronte traditore" id="fronte">
+        <svg class="emblema" viewBox="0 0 100 100"><path d="M50 6 L56 60 L50 70 L44 60 Z" fill="#d8d8d8"/><rect x="32" y="60" width="36" height="6" rx="3" fill="#c9a45c"/><rect x="46" y="66" width="8" height="20" fill="#5a1a1a"/><circle cx="50" cy="90" r="5" fill="#c9a45c"/></svg>
+        <div class="ruolo">TRADITORE</div>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="galleria" id="galleria"></div>
+</div>
+
+<div class="ingresso" id="ingresso">
+  <h1 class="titolo" style="font-size: clamp(28px, 4vw, 64px)">IL CASTELLO DELLE OMBRE</h1>
+  <p class="sottotitolo" style="font-size: clamp(14px, 1.4vw, 22px); max-width: 60ch">Anteprima dell'atmosfera sulla TV: la notte, la colazione con la vittima, i sospetti e la rivelazione del ruolo. Alza il volume.</p>
+  <button class="bottone" id="entra">Entra nel castello</button>
+</div>
+
+<nav class="comandi" id="comandi">
+  <button data-scena="notte">Notte</button>
+  <button data-scena="colazione">Colazione</button>
+  <button data-scena="sospetti">Sospetti</button>
+  <button data-scena="rivela">Rivelazione</button>
+  <button id="auto" class="attivo">Automatico</button>
+</nav>
+<div class="nota-demo">Anteprima · i dati sono di esempio</div>
+
+<script type="module">
+import * as A from './js/atmosfera.js';
+
+const $ = (s) => document.querySelector(s);
+const GIOCATORI = ['Anna', 'Bruno', 'Carla', 'Dario', 'Elena', 'Franco', 'Giulia'];
+const VITTIMA = 'Giulia';
+
+// ---- candele e braci ----
+const candele = $('#candele');
+[[4, 9], [9, 14], [14, 7], [86, 11], [91, 16], [96, 8]].forEach(([x, h]) => {
+  const c = document.createElement('div');
+  c.className = 'candela';
+  c.style.left = x + 'vw'; c.style.height = h + 'vh';
+  c.innerHTML = '<div class="alone"></div><div class="fiamma"></div>';
+  c.querySelector('.fiamma').style.animationDuration = (1 + Math.random()) + 's';
+  candele.appendChild(c);
+});
+const braci = $('#braci');
+for (let i = 0; i < 18; i++) {
+  const b = document.createElement('div');
+  b.className = 'brace';
+  b.style.left = Math.random() * 100 + 'vw';
+  b.style.animationDuration = 8 + Math.random() * 10 + 's';
+  b.style.animationDelay = -Math.random() * 15 + 's';
+  braci.appendChild(b);
+}
+
+// ---- ritratti ----
+function galleria(classe = () => '') {
+  $('#galleria').innerHTML = GIOCATORI.map((n) => `<div class="ritratto ${classe(n)}" data-n="${n}"><div class="cornice">${n[0]}</div><div class="nome">${n}</div></div>`).join('');
+}
+const rit = (n) => document.querySelector(`.ritratto[data-n="${n}"]`);
+function lampo(id) { const l = $(id); l.classList.remove('via'); void l.offsetWidth; l.classList.add('via'); }
+
+// ---- scene ----
+let timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+function pulisci() {
+  timers.forEach(clearTimeout); timers = [];
+  clearInterval(contoT); clearInterval(sussT);
+  ['#sNotte', '#sColazione', '#sSospetti', '#sRivela'].forEach((s) => { $(s).hidden = true; });
+  $('#cielo').style.filter = ''; $('#luna').style.opacity = '';
+  $('#galleria').hidden = false;
+}
+
+const SUSSURRI = [
+  'Si sentono passi nel corridoio dell\'ala est…',
+  'Una porta si è appena chiusa, da qualche parte nella torre.',
+  'Qualcuno, in questo momento, sta decidendo il vostro destino.',
+  'Le candele tremano. Non c\'è vento, qui dentro.',
+  'I Traditori si sono riuniti. Uno di voi non vedrà l\'alba.',
+  'Guardate il vostro telefono. Nessuno deve capire cosa state facendo.',
+];
+let contoT = null; let sussT = null;
+
+function notte() {
+  pulisci();
+  $('#sottotitolo').textContent = 'Notte 2 · 7 anime nel castello';
+  $('#sNotte').hidden = false;
+  $('#cielo').style.filter = 'brightness(.75)';
+  galleria(() => 'buio');
+  A.ventoOn(0.12); A.rintocchi(3);
+  let k = 0;
+  const s = $('#sussurro');
+  const mostra = () => { s.classList.add('spento'); setTimeout(() => { s.textContent = SUSSURRI[k++ % SUSSURRI.length]; s.classList.remove('spento'); }, 1200); };
+  mostra(); sussT = setInterval(() => { mostra(); if (k % 2) A.passi(5); else A.porta(); }, 6500);
+  let t = 90;
+  const arco = $('#arco');
+  const tick = () => {
+    $('#contoNum').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    arco.style.strokeDashoffset = String(276.5 * (1 - t / 90));
+    if (t <= 10 && t > 0) A.cuore(1);
+    t = Math.max(0, t - 1);
+  };
+  tick(); contoT = setInterval(tick, 1000);
+}
+
+function colazione() {
+  pulisci();
+  A.ventoOff();
+  $('#sottotitolo').textContent = 'Il mattino del terzo giorno';
+  $('#sColazione').hidden = false;
+  $('#cielo').style.filter = 'brightness(1.25) sepia(.3)';
+  $('#luna').style.opacity = '.2';
+  $('#colTitolo').className = 'annuncio'; $('#colTitolo').textContent = 'La colazione è servita';
+  $('#colSotto').textContent = 'Uno alla volta, i sopravvissuti scendono nella sala…';
+  galleria(() => 'nascosto');
+  A.campana(392, 0.15);
+  const ordine = GIOCATORI.filter((n) => n !== VITTIMA).sort(() => Math.random() - 0.5);
+  ordine.forEach((n, i) => later(2200 + i * 1700, () => { rit(n).classList.remove('nascosto'); A.campana(523 + i * 40, 0.07); $('#colSotto').textContent = `Entra ${n}.`; }));
+  const dopo = 2200 + ordine.length * 1700;
+  later(dopo, () => { $('#colSotto').textContent = 'Manca qualcuno…'; A.cuore(5, 0.75); A.tensione(4); });
+  later(dopo + 4200, () => {
+    rit(VITTIMA).classList.remove('nascosto');
+    rit(VITTIMA).classList.add('morto', 'vittima');
+    $('#colTitolo').className = 'annuncio sangue';
+    $('#colTitolo').textContent = `${VITTIMA} non si è svegliata`;
+    $('#colSotto').textContent = 'I Traditori hanno colpito ancora.';
+    lampo('#lampoRosso'); A.colpo(); A.rintocchi(1);
+  });
+}
+
+function sospetti() {
+  pulisci();
+  A.ventoOn(0.06);
+  $('#sottotitolo').textContent = 'Ciò che si è mormorato nella notte';
+  $('#sSospetti').hidden = false;
+  $('#galleria').hidden = true;
+  const dati = [['Bruno', 3], ['Dario', 2], ['Anna', 1], ['Elena', 1], ['Carla', 0], ['Franco', 0]];
+  $('#barre').innerHTML = dati.map(([n]) => `<div class="barra"><span>${n}</span><div class="riemp"><i></i></div><b>0</b></div>`).join('');
+  const accuse = [
+    'Bruno ha difeso Dario un po\' troppo in fretta.',
+    'Chi parla poco ha qualcosa da nascondere. Elena, stavolta tocca a te.',
+    'Ieri sera Anna ha cambiato voto all\'ultimo secondo. Perché?',
+  ];
+  $('#pergamene').innerHTML = accuse.map((a) => `<div class="pergamena">«${a}»<small>— una mano anonima</small></div>`).join('');
+  later(600, () => {
+    document.querySelectorAll('.barra').forEach((b, i) => {
+      b.querySelector('i').style.width = (dati[i][1] / 4) * 100 + '%';
+      b.querySelector('b').textContent = dati[i][1];
+    });
+    A.tensione(2);
+  });
+  document.querySelectorAll('.pergamena').forEach((p, i) => later(2200 + i * 2600, () => { p.classList.add('vista'); A.porta(); }));
+}
+
+function rivela() {
+  pulisci();
+  A.ventoOn(0.08);
+  $('#sottotitolo').textContent = 'La tavola rotonda ha votato';
+  $('#sRivela').hidden = false;
+  $('#galleria').hidden = true;
+  const carta = $('#carta');
+  carta.classList.remove('girata');
+  $('#rivTitolo').className = 'annuncio'; $('#rivTitolo').textContent = 'Il castello ha deciso. Bruno è bandito.';
+  $('#rivSotto').textContent = 'Bruno, rivela chi sei davvero…';
+  A.rintocchi(2);
+  later(2500, () => { A.tensione(4.5); A.cuore(5, 0.8); });
+  later(6500, () => {
+    carta.classList.add('girata');
+    later(1300, () => {
+      lampo('#lampoRosso'); A.rivelaTraditore();
+      $('#rivTitolo').className = 'annuncio sangue';
+      $('#rivTitolo').textContent = 'Avete smascherato un Traditore!';
+      $('#rivSotto').textContent = 'Ma nel castello si nasconde ancora qualcuno…';
+    });
+  });
+}
+
+const SCENE = { notte, colazione, sospetti, rivela };
+const DURATE = { notte: 22000, colazione: 21000, sospetti: 14000, rivela: 15000 };
+const ORDINE = ['notte', 'colazione', 'sospetti', 'rivela'];
+let auto = true; let autoT = null; let attuale = 0;
+function vai(nome) {
+  attuale = ORDINE.indexOf(nome);
+  document.querySelectorAll('[data-scena]').forEach((b) => b.classList.toggle('attivo', b.dataset.scena === nome));
+  SCENE[nome]();
+  clearTimeout(autoT);
+  if (auto) autoT = setTimeout(() => vai(ORDINE[(attuale + 1) % ORDINE.length]), DURATE[nome]);
+}
+document.querySelectorAll('[data-scena]').forEach((b) => { b.onclick = () => { A.avviaAudio(); vai(b.dataset.scena); }; });
+$('#auto').onclick = () => { auto = !auto; $('#auto').classList.toggle('attivo', auto); if (auto) vai(ORDINE[attuale]); else clearTimeout(autoT); };
+$('#entra').onclick = () => { A.avviaAudio(); $('#ingresso').hidden = true; vai('notte'); document.documentElement.requestFullscreen?.().catch(() => {}); };
+
+const p = new URLSearchParams(location.search).get('scena');
+if (p && SCENE[p]) { $('#ingresso').hidden = true; auto = false; $('#auto').classList.remove('attivo'); vai(p); }
+else galleria(() => 'buio');
+</script>
+</body>
+</html>

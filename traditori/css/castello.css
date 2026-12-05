@@ -1,0 +1,219 @@
+/* Il Castello delle Ombre — stile gotico, notte, candele. */
+@font-face { font-family: 'Cinzel'; font-weight: 400; src: url(../fonts/cinzel-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-weight: 700; src: url(../fonts/cinzel-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-weight: 900; src: url(../fonts/cinzel-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fell'; font-style: normal; src: url(../fonts/im-fell-english-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fell'; font-style: italic; src: url(../fonts/im-fell-english-latin-400-italic.woff2) format('woff2'); }
+
+:root {
+  --nero: #07060a;
+  --pietra: #1a171c;
+  --pietra2: #2a242b;
+  --sangue: #8e0f16;
+  --sangue2: #c3121d;
+  --oro: #c9a45c;
+  --oro2: #f0d595;
+  --cera: #f6e7c1;
+  --nebbia: rgba(190, 190, 210, .07);
+  --testo: #e8dcc4;
+  --smorto: #9b8f7d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--nero); color: var(--testo);
+  font-family: 'Fell', Georgia, 'Times New Roman', serif;
+  overflow: hidden;
+}
+[hidden] { display: none !important; }
+.cinzel { font-family: 'Cinzel', Georgia, serif; }
+button { font: inherit; cursor: pointer; }
+
+/* ---------- Scenario della TV ---------- */
+.scena { position: fixed; inset: 0; overflow: hidden; font-size: 1.6vw; }
+.cielo {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(200, 205, 230, .16) 0, rgba(200, 205, 230, 0) 22%),
+    radial-gradient(ellipse at 50% 120%, #2b0a0e 0%, rgba(43, 10, 14, 0) 55%),
+    linear-gradient(#0b0d17 0%, #120f1a 45%, #0a080c 100%);
+  transition: filter 2s;
+}
+.luna {
+  position: absolute; top: 9%; right: 8%; width: 7vw; height: 7vw; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #f4f1e6, #bfbcae 60%, #8d8a80);
+  box-shadow: 0 0 4vw 1vw rgba(230, 230, 210, .25);
+  opacity: .9; transition: opacity 2s, filter 2s;
+}
+.castello { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; }
+.castello path, .castello rect { fill: #050407; }
+.finestra { fill: #e8a23a; opacity: .0; animation: finestra 9s infinite; }
+.finestra.f2 { animation-delay: 3s; } .finestra.f3 { animation-delay: 6s; } .finestra.f4 { animation-delay: 1.5s; }
+@keyframes finestra { 0%, 40% { opacity: 0; } 50%, 75% { opacity: .85; } 85%, 100% { opacity: 0; } }
+
+.nebbia { position: absolute; left: -50%; width: 200%; height: 45%; bottom: -5%; pointer-events: none; opacity: .9;
+  background:
+    radial-gradient(ellipse at 20% 60%, var(--nebbia), transparent 40%),
+    radial-gradient(ellipse at 55% 70%, var(--nebbia), transparent 45%),
+    radial-gradient(ellipse at 85% 55%, var(--nebbia), transparent 40%);
+  animation: nebbia 60s linear infinite;
+}
+.nebbia.n2 { bottom: 10%; opacity: .6; animation-duration: 90s; animation-direction: reverse; }
+@keyframes nebbia { to { transform: translateX(25%); } }
+.vignetta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.85) 100%); }
+.braci { position: absolute; inset: 0; pointer-events: none; }
+.brace { position: absolute; bottom: -2vh; width: .35vw; height: .35vw; border-radius: 50%; background: #ffb347; box-shadow: 0 0 .6vw #ff7b00; opacity: 0; animation: brace linear infinite; }
+@keyframes brace { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(4vw, -90vh); opacity: 0; } }
+
+.lampo { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.lampo.rosso { background: radial-gradient(ellipse at center, rgba(195, 18, 29, .55), rgba(60, 0, 0, .9)); }
+.lampo.oro { background: radial-gradient(ellipse at center, rgba(240, 213, 149, .45), rgba(40, 30, 0, .6)); }
+.lampo.via { animation: lampo 2.2s ease-out; }
+@keyframes lampo { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Titolo e testi ---------- */
+.testata { position: absolute; top: 3.5vh; left: 0; right: 0; text-align: center; z-index: 3; }
+.titolo {
+  font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: .25em; font-size: 2.4vw; margin: 0;
+  background: linear-gradient(#fff1c9, #c9a45c 55%, #7a5a22); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 .3vw .6vw rgba(0,0,0,.9));
+}
+.sottotitolo { font-style: italic; color: var(--smorto); margin-top: .4em; font-size: 1.1vw; letter-spacing: .1em; }
+.fregio { width: 22vw; height: 1.2vw; margin: .6vw auto 0; display: block; }
+.fregio path { stroke: var(--oro); fill: none; stroke-width: 1.2; }
+
+.centro { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; z-index: 3; width: 80vw; }
+.annuncio {
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 4.2vw; letter-spacing: .08em; margin: 0;
+  color: var(--cera); text-shadow: 0 0 2vw rgba(255, 170, 60, .35), 0 .3vw .4vw #000;
+}
+.annuncio.sangue { color: #ff4a4a; text-shadow: 0 0 2.5vw rgba(195, 18, 29, .8), 0 .3vw .4vw #000; }
+.sussurro { font-style: italic; font-size: 1.8vw; color: var(--smorto); min-height: 2.4em; margin-top: 1.2vw; transition: opacity 1.2s; }
+.sussurro.spento { opacity: 0; }
+
+/* Clessidra / conto alla rovescia */
+.conto { margin: 2vw auto 0; width: 9vw; height: 9vw; position: relative; }
+.conto svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.conto circle { fill: none; stroke-width: 3; }
+.conto .base { stroke: rgba(201, 164, 92, .18); }
+.conto .arco { stroke: var(--oro); stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 .4vw rgba(201,164,92,.7)); }
+.conto .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-size: 2.2vw; color: var(--oro2); }
+
+/* ---------- Ritratti ---------- */
+.galleria { position: absolute; bottom: 4vh; left: 0; right: 0; display: flex; justify-content: center; gap: 1.6vw; z-index: 3; }
+.ritratto { position: relative; width: 8.5vw; text-align: center; transition: opacity 1s, transform 1s, filter 1s; }
+.cornice {
+  width: 8.5vw; height: 10.5vw; border-radius: 50% / 45%; position: relative; margin: 0 auto;
+  background: radial-gradient(ellipse at 50% 35%, #3a2f2a, #120d0c 75%);
+  box-shadow: 0 0 0 .35vw #6b5224, 0 0 0 .55vw #c9a45c, 0 0 0 .75vw #3d2e12, 0 1vw 2vw rgba(0,0,0,.8), inset 0 0 2vw #000;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 3.4vw; color: #d8c08a; text-shadow: 0 .2vw .4vw #000;
+}
+.ritratto .nome { margin-top: 1vw; font-family: 'Cinzel', serif; font-size: 1.05vw; letter-spacing: .12em; color: var(--testo); text-transform: uppercase; }
+.ritratto.buio { opacity: .45; filter: grayscale(1) brightness(.6); }
+.ritratto.nascosto { opacity: 0; transform: translateY(2vw) scale(.9); }
+.ritratto.morto .cornice { filter: grayscale(1) brightness(.5); }
+.ritratto.morto::after {
+  content: ''; position: absolute; left: -10%; right: -10%; top: -1vw; height: 12.5vw;
+  background: linear-gradient(45deg, transparent 47%, var(--sangue2) 47%, var(--sangue2) 53%, transparent 53%),
+              linear-gradient(-45deg, transparent 47%, var(--sangue2) 47%, var(--sangue2) 53%, transparent 53%);
+  opacity: .9; filter: drop-shadow(0 0 .5vw var(--sangue));
+}
+.ritratto.morto .nome { color: #ff6b6b; text-decoration: line-through; }
+.ritratto.vittima { transform: scale(1.35) translateY(-3vw); }
+
+/* ---------- Candele ---------- */
+.candele { position: absolute; bottom: 0; left: 0; right: 0; height: 30vh; pointer-events: none; z-index: 2; }
+.candela { position: absolute; bottom: 0; width: 1.6vw; border-radius: .3vw .3vw 0 0;
+  background: linear-gradient(90deg, #cdbb92, #f6e7c1 40%, #b9a679); box-shadow: inset 0 -1vw 1vw rgba(0,0,0,.4); }
+.candela::before { /* stoppino */
+  content: ''; position: absolute; top: -.6vw; left: 50%; width: .12vw; height: .7vw; background: #222; transform: translateX(-50%); }
+.fiamma {
+  position: absolute; top: -3vw; left: 50%; width: 1.1vw; height: 2.6vw; transform: translateX(-50%);
+  border-radius: 50% 50% 35% 35% / 60% 60% 40% 40%;
+  background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffe9a3 25%, #ffad33 55%, rgba(255, 90, 0, 0) 75%);
+  filter: blur(.5px); animation: tremola 1.3s ease-in-out infinite alternate; transform-origin: 50% 90%;
+}
+.alone { position: absolute; top: -9vw; left: 50%; width: 16vw; height: 16vw; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 170, 60, .22), transparent 65%); animation: respira 2.5s ease-in-out infinite alternate; }
+@keyframes tremola {
+  0% { transform: translateX(-50%) scale(1, 1) rotate(-2deg); }
+  30% { transform: translateX(-50%) scale(.95, 1.08) rotate(2deg); }
+  60% { transform: translateX(-50%) scale(1.04, .94) rotate(-1deg); }
+  100% { transform: translateX(-50%) scale(.97, 1.05) rotate(1.5deg); }
+}
+@keyframes respira { from { opacity: .7; } to { opacity: 1; } }
+
+/* ---------- Pergamene (accuse anonime) e sospetti ---------- */
+.pannello { position: absolute; top: 18vh; left: 50%; transform: translateX(-50%); width: 84vw; display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; z-index: 3; }
+.pannello h2 { font-family: 'Cinzel', serif; color: var(--oro2); letter-spacing: .12em; font-size: 1.5vw; margin: 0 0 1vw; text-align: center; }
+.barre { display: flex; flex-direction: column; gap: .8vw; }
+.barra { display: grid; grid-template-columns: 9vw 1fr 3vw; align-items: center; gap: 1vw; font-family: 'Cinzel', serif; font-size: 1.1vw; }
+.barra .riemp { height: 1.6vw; border-radius: .3vw; background: rgba(255,255,255,.05); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(201,164,92,.3); }
+.barra .riemp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4a0a0e, var(--sangue2)); box-shadow: 0 0 1vw rgba(195,18,29,.6); transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+.barra b { color: var(--oro2); text-align: right; }
+.pergamene { display: flex; flex-direction: column; gap: 1vw; }
+.pergamena {
+  background: linear-gradient(135deg, #e9d9b0, #cdb98a 60%, #b49e6e); color: #2b1d0e; padding: 1vw 1.4vw; border-radius: .4vw;
+  font-style: italic; font-size: 1.35vw; box-shadow: 0 .6vw 1.4vw rgba(0,0,0,.7), inset 0 0 2vw rgba(90, 60, 20, .45);
+  transform: rotate(-1deg); opacity: 0; translate: 0 1vw; transition: opacity 1s, translate 1s;
+}
+.pergamena:nth-child(even) { transform: rotate(1.2deg); }
+.pergamena.vista { opacity: 1; translate: 0 0; }
+.pergamena small { display: block; text-align: right; font-style: normal; font-family: 'Cinzel', serif; font-size: .8vw; color: #6b4b22; margin-top: .4vw; }
+
+/* ---------- Carta del ruolo ---------- */
+.carta-wrap { perspective: 120vw; width: min(17vw, 34vh); aspect-ratio: 2 / 3; margin: 1vw auto 0; }
+.carta { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 2.4s cubic-bezier(.3,.1,.2,1); }
+.carta.girata { transform: rotateY(180deg); }
+.faccia { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 1.2vw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vw;
+  box-shadow: 0 0 0 .3vw #6b5224, 0 0 0 .5vw var(--oro), 0 2vw 4vw rgba(0,0,0,.9); }
+.faccia.dorso { background: repeating-linear-gradient(45deg, #1a0c0f 0 1vw, #240f13 1vw 2vw); }
+.faccia.dorso::after { content: '?'; font-family: 'Cinzel', serif; font-size: 10vw; color: rgba(201,164,92,.35); }
+.faccia.fronte { transform: rotateY(180deg); }
+.faccia.fronte.traditore { background: radial-gradient(ellipse at 50% 30%, #6e0b12, #1c0204 75%); }
+.faccia.fronte.leale { background: radial-gradient(ellipse at 50% 30%, #6b5a2c, #1e1708 75%); }
+.faccia .emblema { width: 7vw; height: 7vw; }
+.faccia .ruolo { font-family: 'Cinzel', serif; font-weight: 900; font-size: min(1.9vw, 3.8vh); letter-spacing: .15em; }
+.traditore .ruolo { color: #ff5a5a; text-shadow: 0 0 1.5vw rgba(255,0,0,.6); }
+.leale .ruolo { color: var(--oro2); text-shadow: 0 0 1.5vw rgba(240,213,149,.6); }
+
+/* ---------- Comandi dell'anteprima ---------- */
+.ingresso { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vw; background: rgba(0,0,0,.88); text-align: center; padding: 2rem; }
+.bottone {
+  font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+  color: #1a1206; background: linear-gradient(#f0d595, #c9a45c 60%, #8b6a2c); border: 0; border-radius: .4em;
+  padding: .9em 1.8em; font-size: clamp(14px, 1.3vw, 22px); box-shadow: 0 0 2vw rgba(201,164,92,.35), 0 .3em 0 #4a3510;
+}
+.bottone.scuro { background: linear-gradient(#3a1216, #1d080a); color: var(--oro2); box-shadow: 0 0 0 1px var(--oro), 0 .3em 0 #000; }
+.comandi { position: fixed; right: 1.2vw; bottom: 1.2vw; z-index: 40; display: flex; gap: .6vw; opacity: .35; transition: opacity .3s; }
+.comandi:hover { opacity: 1; }
+.comandi button { font-family: 'Cinzel', serif; background: rgba(0,0,0,.6); color: var(--oro2); border: 1px solid rgba(201,164,92,.5); border-radius: .4em; padding: .4em .8em; font-size: 12px; }
+.comandi button.attivo { background: var(--sangue); }
+.nota-demo { position: fixed; left: 1.2vw; bottom: 1.2vw; z-index: 40; font-size: 12px; color: var(--smorto); font-style: italic; }
+
+/* ---------- Telefono ---------- */
+html:has(body.telefono) { background: #0b080c; }
+body.telefono { overflow: auto; font-size: 17px; background: radial-gradient(ellipse at 50% -10%, #2a0c10, #0b080c 600px) no-repeat, #0b080c; }
+.tel { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+.tel-testa { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 12px; border-bottom: 1px solid rgba(201,164,92,.25); }
+.tel-testa .chi { font-family: 'Cinzel', serif; letter-spacing: .1em; color: var(--oro2); }
+.tel-testa .ora { font-family: 'Cinzel', serif; color: var(--testo); font-size: 1.1rem; }
+.tel-titolo { text-align: center; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .12em; color: var(--cera); font-size: 1.35rem; margin: 18px 0 4px; }
+.tel-sotto { text-align: center; font-style: italic; color: var(--smorto); margin: 0 0 16px; }
+.blocco { background: linear-gradient(160deg, rgba(42,36,43,.85), rgba(16,12,16,.9)); border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  box-shadow: 0 0 0 1px rgba(201,164,92,.35), 0 8px 20px rgba(0,0,0,.6); }
+.blocco h3 { margin: 0 0 4px; font-family: 'Cinzel', serif; color: var(--oro2); font-size: 1rem; letter-spacing: .1em; }
+.blocco p { margin: 0 0 10px; color: var(--smorto); font-style: italic; font-size: .95rem; }
+.scelte { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scelta { background: rgba(0,0,0,.35); border: 1px solid rgba(201,164,92,.3); border-radius: 10px; padding: 8px 4px; color: var(--testo); text-align: center; font-family: 'Cinzel', serif; font-size: .85rem; }
+.scelta .mono { display: block; width: 38px; height: 46px; margin: 0 auto 4px; border-radius: 50% / 45%; background: radial-gradient(#3a2f2a, #120d0c); box-shadow: 0 0 0 2px #c9a45c; line-height: 46px; color: #d8c08a; font-weight: 700; }
+.scelta.sel { background: rgba(142,15,22,.5); border-color: #ff5a5a; box-shadow: 0 0 12px rgba(195,18,29,.6); }
+.tel textarea, .tel input { width: 100%; background: rgba(0,0,0,.4); color: var(--testo); border: 1px solid rgba(201,164,92,.35); border-radius: 10px; padding: 10px; font-family: 'Fell', serif; font-size: 1rem; }
+.chat { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.chat div { background: rgba(0,0,0,.35); border-radius: 10px; padding: 6px 10px; font-size: .95rem; }
+.chat b { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--oro2); margin-right: 6px; }
+.scambio { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.scambio button { font-family: 'Cinzel', serif; background: rgba(0,0,0,.4); color: var(--oro2); border: 1px solid rgba(201,164,92,.5); border-radius: 999px; padding: 6px 14px; }
+.scambio button.attivo { background: var(--sangue); color: #fff; }
+.spiega { font-size: .85rem; color: var(--smorto); text-align: center; font-style: italic; }

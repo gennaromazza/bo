@@ -284,3 +284,7 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .glink { text-align: center; color: var(--gold2); font-size: .95rem; }
 .badge { align-self: flex-start; background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 999px; font-weight: 800; }
 .small-note { font-size: .9rem; }
+.game-card.dark { background: linear-gradient(160deg, #1c0a0d, #0b080c); box-shadow: 0 0 0 2px #8e0f16; }
+.game-card.dark h2 { color: #f0d595; font-family: Georgia, serif; letter-spacing: .06em; }
+.game-card.dark .gbtn.tvb { background: linear-gradient(#f0d595, #c9a45c 60%, #8b6a2c); }
+.game-card.dark .gbtn:not(.tvb) { background: #5a0c12; }
