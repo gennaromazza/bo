@@ -237,6 +237,7 @@ function pulisci() {
   $('#cRiga').textContent = ''; $('#cExtra').textContent = '';
   $('#cTitolo').className = 'annuncio'; $('#kTitolo').className = 'annuncio';
   $('#orologio').classList.remove('grande');
+  if ($('#orologio').parentElement !== $('.scena')) $('#galleria').before($('#orologio'));
 }
 // Pianifica un evento della scena. Se la scena è già avanzata (es. spettatore entrato a metà) lo esegue subito in silenzio.
 function later(offset, ms, fn) {
@@ -452,6 +453,7 @@ const ENTRA = {
   night(off, nuovo) {
     centro('Cala la notte sul castello', '');
     $('#orologio').classList.add('grande');
+    $('#sCentro').appendChild($('#orologio'));
     $('#cielo').style.filter = 'brightness(.75)';
     G.buio = true;
     if (nuovo) suono(() => { A.ventoOn(0.12); A.rintocchi(3); });

@@ -344,3 +344,115 @@ body:not(.telefono) .comandi { top: 12vh; bottom: auto; left: 1.2vw; right: auto
 /* i comandi compaiono solo muovendo il puntatore */
 body:not(.telefono) .comandi { opacity: 0; pointer-events: none; transition: opacity .4s; }
 body.puntatore:not(.telefono) .comandi { opacity: .8; pointer-events: auto; }
+
+/* L'orologio grande della notte sta dentro la scena centrale (lo sposta tv.js) */
+.centro .orologio.grande { position: relative; left: auto; top: auto; right: auto; transform: none; margin: 2vw auto 0; }
+
+/* ================= SCHERMO TV SU SMARTPHONE =================
+   In verticale (o su schermi bassi) la scena diventa una colonna che scorre,
+   con caratteri dimensionati sul telefono. --u è l'unità di misura. */
+@media (orientation: portrait), (max-height: 520px) {
+  body:not(.telefono) { --u: 1vw; }
+  body:not(.telefono) .scena { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 14vh; }
+  /* lo sfondo resta fermo mentre il contenuto scorre */
+  body:not(.telefono) :is(.cielo, .luna, .castello, .nebbia, .braci, .candele, .vignetta, .lampo) { position: fixed; }
+  body:not(.telefono) .luna { width: calc(var(--u) * 12); height: calc(var(--u) * 12); top: 4%; right: 5%; opacity: .5; }
+  body:not(.telefono) .castello { height: 45%; }
+  body:not(.telefono) .candele { height: 12vh; opacity: .55; z-index: 1; }
+  body:not(.telefono) :is(.testata, .sala, .centro, .missione, .pannello, .esito-fin, .galleria) { z-index: 5; }
+  body:not(.telefono) .candela { width: calc(var(--u) * 2.6); }
+
+  /* tutto il contenuto in colonna, nel flusso normale */
+  body:not(.telefono) :is(.testata, .sala, .centro, .missione, .pannello, .esito-fin, .galleria) {
+    position: relative !important; top: auto !important; left: auto; right: auto; bottom: auto; transform: none;
+    width: 92vw; margin: 0 auto; }
+  body:not(.telefono) .testata { padding-top: calc(var(--u) * 15); }
+  body:not(.telefono) .titolo, body:not(.telefono) .testata.piccola .titolo { font-size: calc(var(--u) * 5.2); letter-spacing: .15em; }
+  body:not(.telefono) .sottotitolo, body:not(.telefono) .testata.piccola .sottotitolo { font-size: calc(var(--u) * 3.4); }
+  body:not(.telefono) .fregio, body:not(.telefono) .testata.piccola .fregio { width: calc(var(--u) * 40); height: calc(var(--u) * 3); }
+  body:not(.telefono) .angolo { top: calc(var(--u) * 3); font-size: calc(var(--u) * 3.2); }
+  body:not(.telefono) .angolo.sx { left: 4vw; } body:not(.telefono) .angolo.dx { right: 4vw; }
+  body:not(.telefono) .angolo small { font-size: calc(var(--u) * 2.4); }
+  body:not(.telefono) .angolo .oro { font-size: calc(var(--u) * 5); }
+  body:not(.telefono) .orologio { top: calc(var(--u) * 3); right: auto; left: 50%; transform: translateX(-50%); width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
+  body:not(.telefono) .orologio .num { font-size: calc(var(--u) * 3.6); }
+  body:not(.telefono) .testata:has(~ .orologio:not([hidden])) { padding-top: calc(var(--u) * 19); }
+  body:not(.telefono) .centro .orologio.grande { left: auto; transform: none; width: calc(var(--u) * 30); height: calc(var(--u) * 30); margin-top: calc(var(--u) * 6); }
+  body:not(.telefono) .centro .orologio.grande .num { font-size: calc(var(--u) * 7); }
+
+  /* sala d'ingresso */
+  body:not(.telefono) .sala { display: flex; flex-direction: column; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 6); }
+  body:not(.telefono) .qr-carta { width: calc(var(--u) * 62); margin: 0 auto; padding: calc(var(--u) * 3); border-radius: calc(var(--u) * 3); }
+  body:not(.telefono) .qr-carta .codice { font-size: calc(var(--u) * 10); }
+  body:not(.telefono) .qr-carta .url { font-size: calc(var(--u) * 2.6); }
+  body:not(.telefono) .sala h2 { font-size: calc(var(--u) * 5.4); text-align: center; }
+  body:not(.telefono) .sala p { font-size: calc(var(--u) * 4); }
+  body:not(.telefono) .sala .nota, body:not(.telefono) .spett, body:not(.telefono) .stato-rete { font-size: calc(var(--u) * 3.4); }
+  body:not(.telefono) .opzioni-sala { font-size: calc(var(--u) * 3.6); gap: calc(var(--u) * 4); justify-content: center; }
+  body:not(.telefono) .opzioni-sala select { font-size: calc(var(--u) * 4); padding: calc(var(--u) * 1.5); border-radius: calc(var(--u) * 1.5); }
+  body:not(.telefono) .sala .bottone { font-size: calc(var(--u) * 4.4); width: 100%; margin: calc(var(--u) * 2) 0; }
+  body:not(.telefono) .spett code { word-break: break-all; }
+
+  /* annunci */
+  body:not(.telefono) .centro { margin-top: calc(var(--u) * 10); }
+  body:not(.telefono) .annuncio { font-size: calc(var(--u) * 8); }
+  body:not(.telefono) .sussurro { font-size: calc(var(--u) * 4.4); margin-top: calc(var(--u) * 3); }
+  body:not(.telefono) .voto-riga { font-size: calc(var(--u) * 7); margin-top: calc(var(--u) * 4); min-height: calc(var(--u) * 9); }
+  body:not(.telefono) .candidati { font-size: calc(var(--u) * 4.2); margin-top: calc(var(--u) * 3); }
+
+  /* missione */
+  body:not(.telefono) .missione { margin-top: calc(var(--u) * 6); }
+  body:not(.telefono) .missione .etichetta { font-size: calc(var(--u) * 3); }
+  body:not(.telefono) .missione .domanda { font-size: calc(var(--u) * 6); margin: calc(var(--u) * 3) 0 calc(var(--u) * 5); }
+  body:not(.telefono) .risposte { grid-template-columns: 1fr; gap: calc(var(--u) * 3); }
+  body:not(.telefono) .risp { font-size: calc(var(--u) * 4.6); padding: calc(var(--u) * 3) calc(var(--u) * 4); gap: calc(var(--u) * 3); border-radius: calc(var(--u) * 2.5); }
+  body:not(.telefono) .risp b { width: calc(var(--u) * 7.5); height: calc(var(--u) * 7.5); font-size: calc(var(--u) * 3.6); }
+  body:not(.telefono) .missione .esito { font-size: calc(var(--u) * 4.4); margin-top: calc(var(--u) * 5); }
+
+  /* sospetti e accuse */
+  body:not(.telefono) .pannello { grid-template-columns: 1fr; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 8); }
+  body:not(.telefono) .pannello h2 { font-size: calc(var(--u) * 4.6); margin-bottom: calc(var(--u) * 3); }
+  body:not(.telefono) .barre { gap: calc(var(--u) * 2.5); }
+  body:not(.telefono) .barra { grid-template-columns: calc(var(--u) * 24) 1fr calc(var(--u) * 7); font-size: calc(var(--u) * 3.8); gap: calc(var(--u) * 2); }
+  body:not(.telefono) .barra .riemp { height: calc(var(--u) * 4.5); }
+  body:not(.telefono) .pergamene { gap: calc(var(--u) * 3); }
+  body:not(.telefono) .pergamena { font-size: calc(var(--u) * 4.2); padding: calc(var(--u) * 3) calc(var(--u) * 4); }
+  body:not(.telefono) .pergamena small { font-size: calc(var(--u) * 2.6); }
+
+  /* carta del ruolo */
+  body:not(.telefono) #sCarta { margin-top: calc(var(--u) * 8); }
+  body:not(.telefono) .carta-wrap { width: calc(var(--u) * 50); margin-top: calc(var(--u) * 5); }
+  body:not(.telefono) .faccia { border-radius: calc(var(--u) * 4); gap: calc(var(--u) * 4); }
+  body:not(.telefono) .faccia .emblema { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+  body:not(.telefono) .faccia .ruolo { font-size: calc(var(--u) * 5.4); }
+  body:not(.telefono) .faccia.dorso::after { font-size: calc(var(--u) * 28); }
+
+  /* fine partita */
+  body:not(.telefono) .esito-fin { margin-top: calc(var(--u) * 8); }
+  body:not(.telefono) .esito-fin .annuncio { font-size: calc(var(--u) * 8); }
+  body:not(.telefono) .premi { flex-direction: column; align-items: stretch; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 5); }
+  body:not(.telefono) .premio { padding: calc(var(--u) * 3) calc(var(--u) * 4); border-radius: calc(var(--u) * 3); }
+  body:not(.telefono) .premio small { font-size: calc(var(--u) * 2.8); }
+  body:not(.telefono) .premio b { font-size: calc(var(--u) * 4.8); }
+  body:not(.telefono) .premio span { font-size: calc(var(--u) * 3.2); }
+  body:not(.telefono) .diario { font-size: calc(var(--u) * 3.8); max-width: none; margin-top: calc(var(--u) * 5); }
+
+  /* ritratti: vanno a capo */
+  body:not(.telefono) .galleria { flex-wrap: wrap; gap: calc(var(--u) * 4) calc(var(--u) * 3); margin-top: calc(var(--u) * 10); padding-bottom: calc(var(--u) * 4); }
+  body:not(.telefono) .galleria .ritratto, body:not(.telefono) .galleria.molti .ritratto { width: calc(var(--u) * 19); }
+  body:not(.telefono) .galleria .cornice, body:not(.telefono) .galleria.molti .cornice { width: calc(var(--u) * 16); height: calc(var(--u) * 20); font-size: calc(var(--u) * 8); }
+  body:not(.telefono) .galleria .nome, body:not(.telefono) .galleria.molti .nome { font-size: calc(var(--u) * 2.9); margin-top: calc(var(--u) * 2.5); }
+  body:not(.telefono) .ritratto .ruolino { font-size: calc(var(--u) * 2.3); }
+  body:not(.telefono) .ritratto.morto::after, body:not(.telefono) .galleria.molti .ritratto.morto::after { height: calc(var(--u) * 23); top: calc(var(--u) * -1.5); }
+  body:not(.telefono) .ritratto .segno { min-width: calc(var(--u) * 7); height: calc(var(--u) * 7); line-height: calc(var(--u) * 7); border-radius: calc(var(--u) * 3.5); font-size: calc(var(--u) * 4); top: calc(var(--u) * -1.5); right: calc(var(--u) * -.5); }
+  body:not(.telefono) .ritratto.scelto, body:not(.telefono) .ritratto.vittima { transform: scale(1.12); }
+
+  /* comandi: una riga in basso */
+  body:not(.telefono) .comandi { top: auto; bottom: 1.5vh; left: 50%; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; justify-content: center; width: 96vw; gap: 6px; }
+  body:not(.telefono) .comandi button { font-size: 12px; padding: 6px 10px; }
+}
+/* telefono in orizzontale (schermo basso): unità più piccola */
+@media (orientation: landscape) and (max-height: 520px) {
+  body:not(.telefono) { --u: .55vw; }
+  body:not(.telefono) .luna { display: none; }
+}
