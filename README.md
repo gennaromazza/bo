@@ -4,7 +4,7 @@ Gioco di famiglia con la ruota e le frasi da indovinare. **La TV fa da tabellone
 
 ## Come si gioca
 
-1. Sulla TV (o su un PC collegato alla TV) apri il sito e scegli **"Sono la TV"**.
+1. Sulla TV (o su un PC collegato alla TV) apri il sito: si apre la **sala giochi**. Su "Gira & Indovina" scegli **"Apri sulla TV"**.
 2. Compaiono un **QR code** e un **codice stanza** di 4 lettere.
 3. Ogni giocatore inquadra il QR col telefono (oppure apre il sito, sceglie "Sono un giocatore" e scrive il codice) e mette il proprio nome.
 4. Quando ci sono tutti (da 2 a 4 concorrenti o squadre), premi **"Inizia la partita"** sulla TV.

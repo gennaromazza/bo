@@ -269,3 +269,18 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .rkrow .rkname { flex: 1; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rkrow small { color: var(--muted); }
 .rkrow b { min-width: 5.5em; text-align: right; }
+
+/* sala giochi */
+.back { display: inline-block; color: var(--gold2); text-decoration: none; margin-bottom: 8px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 24px 0; text-align: left; }
+.game-card { background: rgba(0,0,0,.3); border-radius: 22px; padding: 22px; box-shadow: 0 0 0 2px #5a49d6; display: flex; flex-direction: column; }
+.game-card .gico { font-size: 3rem; }
+.game-card h2 { margin: .2em 0; color: var(--gold2); }
+.game-card p { color: var(--muted); flex: 1; }
+.game-card.soon { opacity: .6; box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
+.gbtns { display: flex; flex-direction: column; gap: 10px; }
+.gbtn { display: block; text-align: center; padding: 14px; border-radius: 14px; background: #5b3df5; color: #fff; font-weight: 800; text-decoration: none; font-size: 1.1rem; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.gbtn.tvb { background: linear-gradient(#ffd85a, #e9a700); color: #2a1600; }
+.glink { text-align: center; color: var(--gold2); font-size: .95rem; }
+.badge { align-self: flex-start; background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 999px; font-weight: 800; }
+.small-note { font-size: .9rem; }
