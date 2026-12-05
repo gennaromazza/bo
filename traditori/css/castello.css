@@ -456,3 +456,16 @@ body.puntatore:not(.telefono) .comandi { opacity: .8; pointer-events: auto; }
   body:not(.telefono) { --u: .55vw; }
   body:not(.telefono) .luna { display: none; }
 }
+
+/* avviso: un giocatore è uscito */
+.avviso { position: absolute; left: 50%; top: 13vh; transform: translateX(-50%); z-index: 30; display: flex; gap: 1vw; align-items: center;
+  background: rgba(20, 4, 6, .94); border: 1px solid var(--sangue2); border-radius: .8vw; padding: .7vw 1.1vw; max-width: 70vw;
+  font-size: 1.1vw; line-height: 1.4; box-shadow: 0 0 2vw rgba(195,18,29,.5); }
+.avviso b { color: var(--oro2); }
+.avviso .cod { letter-spacing: .2em; font-family: 'Cinzel', serif; }
+.avviso-qr { background: #efe3c5; border-radius: .4vw; padding: .3vw; width: 6vw; flex: none; }
+.avviso-qr svg { display: block; width: 100%; height: auto; }
+@media (orientation: portrait), (max-height: 520px) {
+  body:not(.telefono) .avviso { position: fixed; top: auto; bottom: 7vh; max-width: 94vw; width: 94vw; font-size: calc(var(--u) * 3.4); gap: 3vw; padding: 2.5vw; border-radius: 2.5vw; }
+  body:not(.telefono) .avviso-qr { width: calc(var(--u) * 18); }
+}

@@ -1,3 +1,12 @@
+/* Carattere incluso nel sito: alcune TV non hanno caratteri di sistema decenti. */
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 800; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 900; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 800; font-style: italic; font-display: swap; src: url(../fonts/inter-latin-800-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 900; font-style: italic; font-display: swap; src: url(../fonts/inter-latin-900-italic.woff2) format('woff2'); }
 :root {
   --bg1: #140c3a;
   --bg2: #2b1270;
@@ -16,11 +25,14 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--ink);
   background: radial-gradient(ellipse at 50% 0%, #4a1fb0 0%, var(--bg2) 35%, var(--bg1) 80%) fixed;
 }
 [hidden] { display: none !important; }
+button, input, select, textarea, option {
+  font-family: inherit;
+}
 button {
   font: inherit; cursor: pointer; border: 0; border-radius: 14px;
   background: #5b3df5; color: #fff; padding: .6em 1em; font-weight: 700;
@@ -39,7 +51,7 @@ input, textarea {
   background: rgba(0,0,0,.3); color: #fff; font-size: 1.15rem; margin: .3em 0 .8em;
 }
 input:focus, textarea:focus { outline: none; border-color: var(--gold); }
-textarea { font-family: ui-monospace, Menlo, monospace; font-size: .95rem; }
+textarea { font-family: 'Inter', Arial, sans-serif; font-size: .95rem; }
 label { display: block; color: var(--muted); font-size: .95rem; }
 .muted { color: var(--muted); }
 .err { color: var(--bad); min-height: 1.2em; }
@@ -288,3 +300,16 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .game-card.dark h2 { color: #f0d595; font-family: Georgia, serif; letter-spacing: .06em; }
 .game-card.dark .gbtn.tvb { background: linear-gradient(#f0d595, #c9a45c 60%, #8b6a2c); }
 .game-card.dark .gbtn:not(.tvb) { background: #5a0c12; }
+
+/* avviso giocatore uscito */
+.offbanner { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center;
+  background: rgba(20, 8, 40, .95); border: 2px solid #ffb020; border-radius: 16px; padding: 10px 16px; max-width: 92vw;
+  color: #fff; font-size: clamp(13px, 1.25vw, 22px); line-height: 1.35; box-shadow: 0 8px 30px rgba(0,0,0,.5); animation: offin .4s; }
+.offbanner b { color: #ffd23f; }
+.offbanner .offcode { letter-spacing: .15em; }
+.offqr { background: #fff; border-radius: 8px; padding: 4px; width: clamp(70px, 7vw, 130px); flex: none; }
+.offqr svg { display: block; width: 100%; height: auto; }
+@keyframes offin { from { opacity: 0; transform: translate(-50%, -20px); } }
+.rientra { display: block; margin: 0 auto 18px; max-width: 720px; text-align: center; padding: 14px 18px; border-radius: 16px;
+  background: linear-gradient(#ffd23f, #f0a500); color: #2a1600; font-weight: 800; text-decoration: none; font-size: 1.1rem; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.rientra small { display: block; font-weight: 600; opacity: .8; font-size: .85rem; }

@@ -3,7 +3,7 @@ import * as E from './engine.js';
 import { DEFAULT_PHRASES, estimateLevel } from './phrases.js';
 import { layoutPhrase } from './board.js';
 import { WHEEL, WEDGE_DEG, drawWheel } from './wheel.js';
-import { Host, randomCode, isLocal } from './net.js';
+import { Host, randomCode, isLocal, swapId, sameName } from './net.js';
 import { sfx, unlockAudio, setMuted, isMuted } from './sound.js';
 import { renderBoard, flashCells, euro, esc, ranking, flipRender } from './ui.js';
 let lastRankHtml = '';
@@ -89,7 +89,13 @@ const host = new Host(code, {
 function handleMessage(connId, m) {
   if (!m || typeof m !== 'object') return;
   if (m.type === 'join') {
-    const isNew = !S.players.some((p) => p.id === m.id);
+    let isNew = !S.players.some((p) => p.id === m.id);
+    if (isNew) {
+      // stesso nome di un giocatore scollegato: è lui che rientra da un altro browser
+      const on = new Set(connPlayer.values());
+      const old = S.players.find((p) => sameName(p.name, m.name) && !on.has(p.id));
+      if (old) { S = swapId(S, old.id, String(m.id)); m.name = old.name; isNew = false; }
+    }
     const p = E.addPlayer(S, String(m.id), String(m.name || '').trim());
     if (!p) {
       host.send(connId, { type: 'rejected', text: S.phase === 'lobby' ? 'La partita è al completo (massimo 4 concorrenti o squadre).' : 'La partita è già iniziata.' });
@@ -154,6 +160,8 @@ function onEvent(res) {
 
 // ---------- ruota ----------
 const wheelCanvas = $('#wheel');
+// il carattere della ruota arriva dopo: appena è pronto la ridisegno
+document.fonts?.load('900 40px Inter').then(() => { if (drawnMystery !== null) drawWheel(wheelCanvas, drawnMystery); });
 const wheelSpin = $('#wheelSpin');
 let wheelRot = 0;
 let drawnMystery = null;
@@ -243,7 +251,26 @@ function goNext() {
 
 // ---------- disegno ----------
 let lastSeq = -1;
+// Avviso sulla TV quando qualcuno perde il collegamento, con codice e QR per rientrare.
+function renderOffline() {
+  const box = $('#offBanner');
+  const on = new Set(connPlayer.values());
+  const off = S.phase === 'lobby' ? [] : S.players.filter((p) => !on.has(p.id));
+  box.hidden = !off.length;
+  if (!off.length) return;
+  const nomi = off.map((p) => esc(p.name)).join(', ');
+  const key = nomi + code;
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  const qr = qrcode(0, 'M'); qr.addData(joinUrl()); qr.make();
+  const sito = new URL('./', location.href).toString().replace(/^https?:\/\//, '');
+  box.innerHTML = `<div class="offqr">${qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true })}</div>
+    <div><b>${nomi}</b> ${off.length > 1 ? 'sono usciti' : 'è uscito'} dal gioco.<br>
+    Per rientrare: inquadra il QR, oppure apri <b>${esc(sito)}</b> e tocca «Rientra». Codice stanza <b class="offcode">${code}</b></div>`;
+}
+
 function render() {
+  renderOffline();
   const v = E.publicView(S);
   document.body.dataset.phase = v.phase;
 

@@ -11,6 +11,7 @@
   <div class="logo big">SALA <span>GIOCHI</span></div>
   <p class="tag">Scegli il gioco. La TV fa da tabellone e ognuno gioca dal proprio telefono.</p>
 
+  <a id="rientra" class="rientra" hidden></a>
   <div class="games">
     <section class="game-card">
       <div class="gico">🎡</div>
@@ -36,5 +37,18 @@
   </div>
 
   <p class="muted small-note">I giocatori non devono scegliere niente: basta inquadrare il QR code che compare sulla TV.</p>
+<script>
+// Se questo telefono stava giocando, un tocco per rientrare nella stessa partita.
+try {
+  const last = JSON.parse(localStorage.getItem('ultima-partita') || 'null');
+  if (last && Date.now() - last.t < 12 * 3600e3) {
+    const a = document.getElementById('rientra');
+    const castello = last.game === 'castello';
+    a.href = (castello ? 'traditori/play.html' : 'play.html') + '?room=' + encodeURIComponent(last.room);
+    a.innerHTML = '↩ Rientra nella partita' + '<small>' + (castello ? 'Il Castello delle Ombre' : 'Gira &amp; Indovina') + ' · stanza ' + String(last.room).replace(/[^A-Z]/g, '') + '</small>';
+    a.hidden = false;
+  }
+} catch (e) { /* ignora */ }
+</script>
 </body>
 </html>

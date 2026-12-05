@@ -72,7 +72,7 @@ export function drawWheel(canvas, mysteryActive) {
     const dark = w.t === 'PASSA' || (!w.t && ['#ffd23f'].includes(wedgeColor(i)));
     ctx.fillStyle = w.t === 'BANCAROTTA' ? '#ff4d4d' : dark ? '#222' : '#fff';
     const fs = w.t ? size * 0.034 : size * 0.05;
-    ctx.font = `900 ${fs}px "Arial Black", Arial, sans-serif`;
+    ctx.font = `900 ${fs}px Inter, "Arial Black", Arial, sans-serif`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     if (w.mystery && mysteryActive) ctx.fillStyle = '#fff';

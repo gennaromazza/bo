@@ -1,5 +1,5 @@
 // Telefono del giocatore: ruolo segreto, risposte, voti e azioni notturne.
-import { Client, isLocal } from '../../js/net.js';
+import { Client, isLocal, rememberGame, forgetGame } from '../../js/net.js';
 import { EMBLEMA_LEALE, EMBLEMA_TRADITORE } from './emblemi.js';
 
 const $ = (s) => document.querySelector(s);
@@ -38,6 +38,7 @@ $('#joinForm').onsubmit = (e) => {
   localStorage.setItem('castello-nome', name);
   room = code;
   idStore.setItem('castello-stanza', room);
+  rememberGame('castello', room, name);
   const p = new URLSearchParams(location.search);
   p.set('room', room);
   history.replaceState(null, '', location.pathname + '?' + p);
@@ -60,7 +61,8 @@ function connect(name) {
     onMessage: (m) => {
       if (m.type === 'state') { V = m.view; ME = m.me; recv = Date.now(); if (ME) render(); }
       else if (m.type === 'error') toast(m.text);
-      else if (m.type === 'rejected') { show('join'); $('#joinErr').textContent = m.text; net = null; }
+      else if (m.type === 'rejected') {
+        forgetGame(); idStore.removeItem('castello-stanza'); show('join'); $('#joinErr').textContent = m.text; net = null; }
     },
   });
 }
@@ -273,7 +275,7 @@ function agganciaCarta() {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button');
   if (!t || t.disabled) return;
-  if (t.dataset.do === 'leave') { net?.send({ type: 'leave' }); idStore.removeItem('castello-stanza'); location.reload(); return; }
+  if (t.dataset.do === 'leave') { net?.send({ type: 'leave' }); idStore.removeItem('castello-stanza'); forgetGame(); location.reload(); return; }
   if (t.dataset.do === 'ready') { act({ type: 'ready' }); return; }
   if (t.dataset.ans != null) { act({ type: 'answer', choice: Number(t.dataset.ans) }); return; }
   if (t.dataset.final) { act({ type: 'finalChoice', choice: t.dataset.final }); return; }

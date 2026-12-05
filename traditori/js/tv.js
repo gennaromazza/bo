@@ -4,7 +4,7 @@
 import * as E from './engine.js';
 import { DOMANDE } from './domande.js';
 import * as A from './atmosfera.js';
-import { Host, Client, randomCode, isLocal } from '../../js/net.js';
+import { Host, Client, randomCode, isLocal, swapId, sameName } from '../../js/net.js';
 import { EMBLEMA_LEALE, EMBLEMA_TRADITORE } from './emblemi.js';
 
 /* global qrcode */
@@ -90,7 +90,13 @@ function handleMessage(connId, m) {
   if (!m || typeof m !== 'object') return;
   if (m.type === 'watch') { watchers.add(connId); host.send(connId, { type: 'state', view: { ...E.publicView(S, Date.now()), code } }); return; }
   if (m.type === 'join') {
-    const isNew = !S.players.some((p) => p.id === String(m.id));
+    let isNew = !S.players.some((p) => p.id === String(m.id));
+    if (isNew) {
+      // stesso nome di un giocatore scollegato: è lui che rientra da un altro browser
+      const on = new Set(connPlayer.values());
+      const old = S.players.find((p) => sameName(p.name, m.name) && !on.has(p.id));
+      if (old) { S = swapId(S, old.id, String(m.id)); m.name = old.name; isNew = false; }
+    }
     const p = E.addPlayer(S, String(m.id), String(m.name || '').trim());
     if (!p) {
       host.send(connId, { type: 'rejected', text: S.phase === 'lobby' ? 'Il castello è pieno (massimo 10 giocatori).' : 'La partita è già iniziata: aspetta la prossima.' });
@@ -280,6 +286,7 @@ function render(view) {
   }
   totale = Math.max(totale, V.left || 0);
   (AGGIORNA[V.phase] || (() => {}))();
+  avvisoUsciti();
   aggiornaOrologio(V.left);
   galleria();
 }
@@ -309,6 +316,22 @@ function aggiornaOrologio(left) {
   o.classList.toggle('urgente', urg);
   if (urg && left > 0 && left !== aggiornaOrologio.ultimo) suono(() => A.cuore(1));
   aggiornaOrologio.ultimo = left;
+}
+
+// Avviso quando qualcuno perde il collegamento: nome, codice e QR per rientrare.
+function avvisoUsciti() {
+  const box = $('#avviso');
+  const off = V.phase === 'lobby' || !V.online ? [] : V.players.map((p, i) => [p, i]).filter(([, i]) => !V.online.includes(i)).map(([p]) => p.name);
+  box.hidden = !off.length;
+  if (!off.length) return;
+  const k = off.join(',');
+  if (box.dataset.k === k) return;
+  box.dataset.k = k;
+  const qr = qrcode(0, 'M'); qr.addData(baseUrl('play.html').toString()); qr.make();
+  const sito = new URL('../', location.href).toString().replace(/^https?:\/\//, '');
+  box.innerHTML = `<div class="avviso-qr">${qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true })}</div>
+    <div><b>${off.map(esc).join(', ')}</b> ${off.length > 1 ? 'sono usciti' : 'è uscito'} dal castello.<br>
+    Per rientrare: inquadra il QR, oppure apri <b>${esc(sito)}</b> e tocca «Rientra». Codice <b class="cod">${code}</b></div>`;
 }
 
 function galleria() {

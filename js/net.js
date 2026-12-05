@@ -4,6 +4,8 @@
 /* global Peer */
 
 const PREFIX = 'gira-indovina-v1-';
+const HEARTBEAT = 3000;
+const HEARTBEAT_TIMEOUT = 12000;
 export const isLocal = () => new URLSearchParams(location.search).has('local');
 
 export function randomCode() {
@@ -24,7 +26,35 @@ export class Host {
     this.onReady = onReady;
     this.onError = onError;
     this.local = isLocal();
+    this.seen = new Map(); // connId -> ultimo messaggio ricevuto
+    this.dropped = new Set(); // telefoni dati per usciti
     this.local ? this._startLocal() : this._startPeer(0);
+    // Un telefono che non dà segni di vita da 12 secondi è considerato uscito.
+    setInterval(() => {
+      const now = Date.now();
+      for (const [id, t] of this.seen) {
+        if (now - t > HEARTBEAT_TIMEOUT) this._drop(id);
+      }
+    }, 2000);
+  }
+
+  _drop(id) {
+    this.seen.delete(id);
+    this.dropped.add(id);
+    const c = this.conns.get(id);
+    this.conns.delete(id);
+    if (c && !c.local) { try { c.close(); } catch { /* ignora */ } }
+    this.onClose(id);
+  }
+
+  // Ogni messaggio in arrivo passa di qui: aggiorna il "visto" e filtra i messaggi di servizio.
+  _incoming(id, data) {
+    if (data?.type === '_bye') { if (this.conns.has(id) || this.seen.has(id)) this._drop(id); return; }
+    this.seen.set(id, Date.now());
+    // un telefono dato per uscito si rifà vivo: gli chiedo di ripresentarsi
+    if (this.dropped.delete(id) && data?.type !== 'join' && data?.type !== 'watch') this.send(id, { type: '_hello' });
+    if (data?.type === '_ping') return;
+    this.onMessage(id, data);
   }
 
   _startLocal() {
@@ -32,9 +62,8 @@ export class Host {
     this.bc.onmessage = (e) => {
       const { from, to, data } = e.data;
       if (to !== 'host') return;
-      if (!this.conns.has(from)) this.conns.set(from, { local: true });
-      if (data.type === '_bye') { this.conns.delete(from); this.onClose(from); return; }
-      this.onMessage(from, data);
+      if (!this.conns.has(from) && data.type !== '_bye') this.conns.set(from, { local: true });
+      this._incoming(from, data);
     };
     setTimeout(() => this.onReady(), 0);
   }
@@ -44,10 +73,11 @@ export class Host {
     this.peer.on('open', () => this.onReady());
     this.peer.on('connection', (conn) => {
       const id = conn.connectionId;
-      conn.on('open', () => this.conns.set(id, conn));
-      conn.on('data', (data) => this.onMessage(id, data));
-      conn.on('close', () => { this.conns.delete(id); this.onClose(id); });
-      conn.on('error', () => { this.conns.delete(id); this.onClose(id); });
+      conn.on('open', () => { this.conns.set(id, conn); this.seen.set(id, Date.now()); });
+      conn.on('data', (data) => { if (!this.conns.has(id)) this.conns.set(id, conn); this._incoming(id, data); });
+      const chiudi = () => { if (this.conns.has(id) || this.seen.has(id)) this._drop(id); };
+      conn.on('close', chiudi);
+      conn.on('error', chiudi);
     });
     this.peer.on('disconnected', () => { try { this.peer.reconnect(); } catch { /* ignora */ } });
     this.peer.on('error', (err) => {
@@ -84,16 +114,21 @@ export class Client {
     this.queue = [];
     this.connected = false;
     this.local ? this._startLocal() : this._startPeer();
+    // battito: la TV capisce che il telefono è ancora sulla pagina
+    setInterval(() => { if (this.connected) this._raw({ type: '_ping' }); }, HEARTBEAT);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && !this.connected && !this.local) this._reconnect();
+      if (document.visibilityState !== 'visible') return;
+      if (this.connected) this._raw({ type: '_ping' });
+      if (!this.local && (!this.connected || !this.conn?.open)) { this.connected = false; this._reconnect(); }
     });
+    // chiudendo la pagina avvisa subito la TV
+    window.addEventListener('pagehide', () => this._raw({ type: '_bye' }));
   }
 
   _startLocal() {
     this.id = 'c' + Math.random().toString(36).slice(2);
     this.bc = new BroadcastChannel(this.prefix + this.code);
-    this.bc.onmessage = (e) => { if (e.data.to === this.id) this.onMessage(e.data.data); };
-    window.addEventListener('beforeunload', () => this.bc.postMessage({ from: this.id, to: 'host', data: { type: '_bye' } }));
+    this.bc.onmessage = (e) => { if (e.data.to === this.id) this._msg(e.data.data); };
     this.connected = true;
     setTimeout(() => this._opened(), 0);
   }
@@ -115,7 +150,7 @@ export class Client {
     const conn = this.peer.connect(this.prefix + this.code, { reliable: true });
     this.conn = conn;
     conn.on('open', () => { this.connected = true; this._opened(); });
-    conn.on('data', (d) => this.onMessage(d));
+    conn.on('data', (d) => this._msg(d));
     conn.on('close', () => { if (this.conn === conn) { this.connected = false; this.onStatus('lost'); this._scheduleRetry(); } });
     conn.on('error', () => { this.connected = false; this._scheduleRetry(); });
   }
@@ -138,9 +173,35 @@ export class Client {
     q.forEach((d) => this.send(d));
   }
 
+  _msg(d) {
+    if (d?.type === '_hello') { this.onStatus('open'); return; }
+    this.onMessage(d);
+  }
+
+  _raw(data) {
+    try {
+      if (this.local) this.bc.postMessage({ from: this.id, to: 'host', data });
+      else if (this.conn?.open) this.conn.send(data);
+    } catch { /* ignora */ }
+  }
+
   send(data) {
     if (this.local) { this.bc.postMessage({ from: this.id, to: 'host', data }); return; }
     if (this.connected && this.conn?.open) this.conn.send(data);
     else this.queue.push(data);
   }
 }
+
+// Un giocatore rientra da un altro browser (nuovo id) con lo stesso nome:
+// gli ridiamo il suo posto sostituendo il vecchio id ovunque nello stato della partita.
+export function swapId(state, oldId, newId) {
+  const q = (x) => JSON.stringify(String(x));
+  return JSON.parse(JSON.stringify(state).split(q(oldId)).join(q(newId)));
+}
+export const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+// Il telefono ricorda l'ultima partita, così dalla sala giochi si rientra con un tocco.
+export function rememberGame(game, room, name) {
+  try { localStorage.setItem('ultima-partita', JSON.stringify({ game, room, name, t: Date.now() })); } catch { /* ignora */ }
+}
+export function forgetGame() { try { localStorage.removeItem('ultima-partita'); } catch { /* ignora */ } }

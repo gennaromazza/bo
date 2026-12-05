@@ -1,5 +1,5 @@
 // Telefono del concorrente: il "telecomando" per giocare.
-import { Client, isLocal } from './net.js';
+import { Client, isLocal, rememberGame, forgetGame } from './net.js';
 import { CONSONANTS, VOWEL_LIST } from './board.js';
 import { renderBoard, euro, esc, ranking } from './ui.js';
 import { WHEEL } from './wheel.js';
@@ -36,6 +36,8 @@ $('#joinForm').onsubmit = (e) => {
   if (!name) { $('#nameIn').focus(); return; }
   if (!/^[A-Z]{4}$/.test(code)) { $('#joinErr').textContent = 'Il codice stanza è di 4 lettere (lo vedi sulla TV).'; return; }
   localStorage.setItem('gi-name', name);
+  rememberGame('gira', code, name);
+  idStore.setItem('gi-stanza', code);
   room = code;
   const p = new URLSearchParams(location.search);
   p.set('room', room);
@@ -65,6 +67,7 @@ function connect(name) {
       } else if (m.type === 'error') {
         toast(m.text);
       } else if (m.type === 'rejected') {
+        forgetGame();
         show('join');
         $('#joinErr').textContent = m.text;
         net = null;
@@ -223,7 +226,7 @@ document.addEventListener('click', (e) => {
   else if (d === 'pass') send({ type: 'pass' });
   else if (d === 'take') send({ type: 'mystery', choice: 'take' });
   else if (d === 'flip') send({ type: 'mystery', choice: 'flip' });
-  else if (d === 'leave') { net?.send({ type: 'leave' }); location.reload(); }
+  else if (d === 'leave') { net?.send({ type: 'leave' }); forgetGame(); idStore.removeItem('gi-stanza'); location.reload(); }
 });
 
 function openSolve() {
@@ -252,3 +255,9 @@ $('#solveForm').onsubmit = (e) => {
 $('#solveCancel').onclick = () => { closeMode(true); render(); };
 
 if (isLocal()) document.title += ' (locale)';
+
+// Rientro automatico: se il telefono era già in questa stanza, si ricollega da solo.
+try {
+  const last = JSON.parse(localStorage.getItem('ultima-partita') || 'null');
+  if (last && last.game === 'gira' && room && last.room === room && idStore.getItem('gi-stanza') === room && $('#nameIn').value && Date.now() - last.t < 12 * 3600e3) $('#joinForm').requestSubmit();
+} catch { /* ignora */ }
