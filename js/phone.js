@@ -1,7 +1,7 @@
 // Telefono del concorrente: il "telecomando" per giocare.
 import { Client, isLocal } from './net.js';
 import { CONSONANTS, VOWEL_LIST } from './board.js';
-import { renderBoard, euro, esc } from './ui.js';
+import { renderBoard, euro, esc, ranking } from './ui.js';
 import { WHEEL } from './wheel.js';
 
 const $ = (s) => document.querySelector(s);
@@ -122,7 +122,13 @@ function render() {
   $('#miniCat').textContent = V.puzzle?.category || '';
   $('#boardWrap').hidden = !V.puzzle;
 
-  $('#others').innerHTML = V.players.map((o, i) => i === me ? '' : `<span class="${i === V.turn && V.phase === 'play' ? 'turn' : ''}"><i class="dot ${online.includes(o.id) ? 'on' : ''}"></i>${esc(o.name)} <b>${euro(o.game)}</b></span>`).join('');
+  const rk = ranking(V.players);
+  const myPos = rk.find((r) => r.i === me)?.pos;
+  $('#myPos').textContent = V.phase === 'lobby' ? '' : `${myPos}° su ${V.players.length}`;
+  $('#others').innerHTML = V.phase === 'lobby' ? '' : '<div class="rktitle">Classifica</div>' + rk.map(({ i, pos }) => {
+    const o = V.players[i];
+    return `<div class="rkrow ${i === me ? 'me' : ''} ${i === V.turn && V.phase === 'play' ? 'turn' : ''}"><span class="rkpos">${pos}°</span><i class="dot ${online.includes(o.id) ? 'on' : ''}"></i><span class="rkname">${esc(o.name)}${i === me ? ' (tu)' : ''}</span><small>${euro(o.manche)}</small><b>${euro(o.game)}</b></div>`;
+  }).join('');
 
   $('#actions').innerHTML = actionsHtml(myTurn, p);
   document.body.classList.toggle('myturn', myTurn);

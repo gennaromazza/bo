@@ -59,3 +59,31 @@ export function flashCells(el, indices, onEach) {
     }, k * 500);
   });
 }
+
+// Classifica in tempo reale: ordina per montepremi gioco, poi per montepremi manche.
+// Restituisce [{ i, pos }] dove i è l'indice del giocatore e pos la posizione (1 = primo; pari merito = stessa posizione).
+export function ranking(players) {
+  const order = players.map((p, i) => ({ i, g: p.game || 0, m: p.manche || 0 }))
+    .sort((a, b) => b.g - a.g || b.m - a.m || a.i - b.i);
+  let pos = 0;
+  return order.map((o, k) => {
+    if (k === 0 || o.g !== order[k - 1].g || o.m !== order[k - 1].m) pos = k + 1;
+    return { i: o.i, pos };
+  });
+}
+
+// Animazione "FLIP": gli elementi con data-key scivolano nella nuova posizione.
+export function flipRender(container, html) {
+  const before = new Map();
+  container.querySelectorAll('[data-key]').forEach((el) => before.set(el.dataset.key, el.getBoundingClientRect()));
+  container.innerHTML = html;
+  container.querySelectorAll('[data-key]').forEach((el) => {
+    const old = before.get(el.dataset.key);
+    if (!old) return;
+    const now = el.getBoundingClientRect();
+    const dx = old.left - now.left;
+    const dy = old.top - now.top;
+    if (!dx && !dy) return;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}

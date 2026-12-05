@@ -5,7 +5,8 @@ import { layoutPhrase } from './board.js';
 import { WHEEL, WEDGE_DEG, drawWheel } from './wheel.js';
 import { Host, randomCode, isLocal } from './net.js';
 import { sfx, unlockAudio, setMuted, isMuted } from './sound.js';
-import { renderBoard, flashCells, euro, esc } from './ui.js';
+import { renderBoard, flashCells, euro, esc, ranking, flipRender } from './ui.js';
+let lastRankHtml = '';
 /* global qrcode */
 
 const $ = (s) => document.querySelector(s);
@@ -277,13 +278,19 @@ function render() {
   $('#mysteryBadge').hidden = !v.mysteryActive;
 
   // giocatori
-  $('#players').innerHTML = v.players.map((p, i) => `
-    <div class="pcard c${i} ${i === v.turn && v.phase === 'play' ? 'turn' : ''} ${v.winner === i && v.phase === 'mancheEnd' ? 'winner' : ''}">
+  const medals = ['🥇', '🥈', '🥉', '4°'];
+  const rankHtml = ranking(v.players).map(({ i, pos }) => {
+    const p = v.players[i];
+    return `
+    <div data-key="${esc(p.id)}" class="pcard c${i} ${pos === 1 && p.game > 0 ? 'leader' : ''} ${i === v.turn && v.phase === 'play' ? 'turn' : ''} ${v.winner === i && v.phase === 'mancheEnd' ? 'winner' : ''}">
+      <div class="pos">${medals[pos - 1]}</div>
       <div class="pname"><span class="dot ${online.has(p.id) ? 'on' : ''}"></span>${esc(p.name)}</div>
       <div class="pm"><small>Manche</small><b>${euro(p.manche)}</b></div>
       <div class="pg"><small>Gioco</small><b>${euro(p.game)}</b></div>
-      ${i === v.turn && v.typing && v.phase === 'play' ? '<div class="typing">sta scrivendo la soluzione…</div>' : ''}
-    </div>`).join('');
+      ${i === v.turn && v.phase === 'play' ? `<div class="turntag">${v.typing ? 'sta scrivendo la soluzione…' : 'di turno'}</div>` : ''}
+    </div>`;
+  }).join('');
+  if (rankHtml !== lastRankHtml) { flipRender($('#players'), rankHtml); lastRankHtml = rankHtml; }
 
   // messaggio
   const mEl = $('#message');

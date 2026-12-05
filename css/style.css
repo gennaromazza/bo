@@ -134,7 +134,7 @@ body.tv { height: 100vh; overflow: hidden; display: grid; grid-template-rows: au
 .pcard .pg b { color: var(--gold2); }
 .pcard.turn { transform: translateY(-.8vh) scale(1.04); box-shadow: 0 0 0 .25vw var(--pc), 0 0 2vw var(--pc); }
 .pcard.winner { box-shadow: 0 0 0 .25vw var(--gold), 0 0 3vw var(--gold); }
-.pcard .typing { grid-column: 1 / -1; font-size: 1vw; color: var(--gold2); animation: blink 1s infinite; }
+.pcard .turntag { grid-column: 1 / -1; font-size: 1vw; color: var(--gold2); animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .4; } }
 
 .overlay { position: fixed; inset: 0; background: rgba(10, 6, 35, .88); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 2vh; }
@@ -202,8 +202,8 @@ body.myturn .actions h2 { color: var(--gold2); }
 .kbd.vow button { background: var(--gold); }
 .kbd button:disabled { background: #444; color: #888; opacity: .5; }
 .others { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: .85rem; color: var(--muted); }
-.others span { background: var(--panel); border-radius: 999px; padding: 4px 10px; }
-.others span.turn { color: #fff; box-shadow: 0 0 0 2px var(--gold); }
+.others > span { background: var(--panel); border-radius: 999px; padding: 4px 10px; }
+.others > span.turn { color: #fff; box-shadow: 0 0 0 2px var(--gold); }
 .others b { color: var(--gold2); }
 .plist { list-style: none; padding: 0; }
 .plist li { padding: 6px; background: var(--panel); border-radius: 10px; margin: 4px 0; }
@@ -256,3 +256,16 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .levelnote.down { color: var(--gold2); }
 .ranking li span small { display: block; font-weight: 400; font-size: .7em; color: var(--muted); text-align: left; }
 .ranking li span { text-align: left; }
+
+/* classifica in tempo reale */
+.pcard .pos { position: absolute; top: -1.3vw; right: .8vw; font-size: 2vw; font-weight: 900; filter: drop-shadow(0 .2vw .2vw rgba(0,0,0,.6)); }
+.pcard.leader { background: linear-gradient(160deg, rgba(247,201,72,.25), rgba(0,0,0,.35)); }
+.others { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+.rktitle { text-align: center; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
+.rkrow { display: flex; align-items: center; gap: 8px; background: var(--panel); border-radius: 12px; padding: 6px 10px; }
+.rkrow.me { box-shadow: 0 0 0 2px #5b3df5; color: #fff; }
+.rkrow.turn { box-shadow: 0 0 0 2px var(--gold); }
+.rkrow .rkpos { font-weight: 900; color: var(--gold2); width: 1.6em; }
+.rkrow .rkname { flex: 1; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkrow small { color: var(--muted); }
+.rkrow b { min-width: 5.5em; text-align: right; }
