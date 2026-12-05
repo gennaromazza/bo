@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b080c">
+<title>Il Castello delle Ombre · Giocatore</title>
+<link rel="stylesheet" href="css/castello.css">
+<script src="../vendor/peerjs.min.js"></script>
+</head>
+<body class="telefono">
+<div class="tel">
+  <section id="join">
+    <div class="tel-titolo" style="margin-top:40px">IL CASTELLO DELLE OMBRE</div>
+    <p class="tel-sotto">Entra nel castello. Fidati di pochi.</p>
+    <form id="joinForm" class="blocco">
+      <label class="campo" for="nameIn">Il tuo nome</label>
+      <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Es. Anna">
+      <div id="codeRow">
+        <label class="campo" for="codeIn">Codice della stanza (lo vedi sulla TV)</label>
+        <input id="codeIn" maxlength="4" autocapitalize="characters" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:.3em">
+      </div>
+      <button class="bottone grande" type="submit">Entra</button>
+      <div class="err" id="joinErr"></div>
+    </form>
+    <p class="nota"><a href="../index.html" style="color:inherit">Torna alla sala giochi</a></p>
+  </section>
+
+  <section id="wait" hidden>
+    <div class="tel-titolo" style="margin-top:60px">Un momento…</div>
+    <p class="tel-sotto" id="waitText"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="tel-testa"><span class="chi" id="chi"></span><span class="ora" id="ora"></span></div>
+    <div id="corpo"></div>
+    <div class="stato-tel" id="stato"></div>
+  </section>
+</div>
+<div class="offerta" id="offerta" hidden></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

@@ -217,3 +217,130 @@ body.telefono { overflow: auto; font-size: 17px; background: radial-gradient(ell
 .scambio button { font-family: 'Cinzel', serif; background: rgba(0,0,0,.4); color: var(--oro2); border: 1px solid rgba(201,164,92,.5); border-radius: 999px; padding: 6px 14px; }
 .scambio button.attivo { background: var(--sangue); color: #fff; }
 .spiega { font-size: .85rem; color: var(--smorto); text-align: center; font-style: italic; }
+
+/* ================= GIOCO VERO: TV ================= */
+.testata.piccola { top: 2vh; }
+.testata.piccola .titolo { font-size: 1.8vw; }
+.testata.piccola .fregio { width: 12vw; }
+.testata.piccola .sottotitolo { font-size: 1vw; }
+.angolo { position: absolute; top: 2.4vh; z-index: 4; font-family: 'Cinzel', serif; letter-spacing: .1em; color: var(--oro2); font-size: 1.1vw; }
+.angolo.sx { left: 2vw; } .angolo.dx { right: 2vw; text-align: right; }
+.angolo small { display: block; color: var(--smorto); font-size: .75vw; letter-spacing: .2em; }
+.angolo .oro { font-size: 1.8vw; font-weight: 700; }
+
+.orologio { position: absolute; z-index: 4; right: 2vw; top: 11vh; width: 6vw; height: 6vw; margin: 0; }
+.orologio .num { font-size: 1.5vw; }
+.orologio.grande { right: auto; left: 50%; top: 54%; transform: translateX(-50%); width: 9vw; height: 9vw; }
+.orologio.grande .num { font-size: 2.2vw; }
+.orologio.urgente .arco { stroke: var(--sangue2); filter: drop-shadow(0 0 .6vw rgba(195,18,29,.9)); }
+
+.galleria.molti .ritratto { width: 7vw; }
+.galleria.molti { gap: 1vw; }
+.ritratto .segno { position: absolute; top: -.6vw; right: -.4vw; min-width: 2.2vw; height: 2.2vw; padding: 0 .4vw; border-radius: 1.1vw; background: var(--sangue2); color: #fff;
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.2vw; line-height: 2.2vw; text-align: center; box-shadow: 0 0 1vw rgba(195,18,29,.8); z-index: 2; animation: pop .4s; }
+.ritratto .segno.ok { background: #2f6b3a; box-shadow: 0 0 1vw rgba(80,200,110,.6); }
+.ritratto .segno.oro { background: #8a6a24; box-shadow: 0 0 1vw rgba(240,213,149,.6); }
+@keyframes pop { from { transform: scale(0); } 60% { transform: scale(1.3); } to { transform: scale(1); } }
+.ritratto .ruolino { font-family: 'Cinzel', serif; font-size: .75vw; letter-spacing: .15em; margin-top: .2vw; color: var(--oro2); }
+.ritratto .ruolino.traditore { color: #ff5a5a; }
+.ritratto.offline .cornice { opacity: .45; }
+.ritratto.offline .nome::after { content: ' ⚠'; color: #e8a23a; }
+.ritratto.scelto { transform: scale(1.25) translateY(-2vw); }
+.ritratto.scelto .cornice { box-shadow: 0 0 0 .25vw var(--sangue2), 0 0 3vw rgba(195,18,29,.9); }
+
+/* lobby */
+.sala { position: absolute; top: 19vh; left: 50%; transform: translateX(-50%); width: 84vw; display: grid; grid-template-columns: 22vw 1fr; gap: 3vw; z-index: 3; align-items: start; }
+.qr-carta { background: #efe3c5; border-radius: 1vw; padding: 1.2vw; text-align: center; color: #3a2a14; box-shadow: 0 0 3vw rgba(0,0,0,.8), inset 0 0 2vw rgba(120,80,30,.35); transform: rotate(-1.5deg); }
+.qr-carta #qr svg { width: 100%; height: auto; display: block; }
+.qr-carta .codice { font-family: 'Cinzel', serif; font-weight: 900; font-size: 3vw; letter-spacing: .3em; margin-top: .4vw; }
+.qr-carta .url { font-size: .8vw; word-break: break-all; }
+.sala h2 { font-family: 'Cinzel', serif; color: var(--oro2); letter-spacing: .12em; font-size: 1.6vw; margin: 0 0 .6vw; }
+.sala p { font-size: 1.25vw; margin: 0 0 1vw; color: var(--testo); }
+.sala .nota { color: var(--smorto); font-style: italic; font-size: 1.05vw; }
+.opzioni-sala { display: flex; gap: 2vw; flex-wrap: wrap; margin: 1.2vw 0; font-size: 1.1vw; }
+.opzioni-sala label { display: flex; flex-direction: column; gap: .3vw; font-family: 'Cinzel', serif; color: var(--oro2); letter-spacing: .08em; }
+.opzioni-sala select { font: inherit; font-family: 'Fell', serif; background: #120d10; color: var(--testo); border: 1px solid var(--oro); border-radius: .4vw; padding: .3vw .6vw; font-size: 1.1vw; }
+.sala .bottone { font-size: 1.5vw; }
+.sala .bottone:disabled { opacity: .4; cursor: not-allowed; }
+.spett { font-size: .95vw; color: var(--smorto); margin-top: 1vw; }
+.spett code { color: var(--oro2); font-family: inherit; }
+.stato-rete { font-size: .9vw; color: var(--smorto); font-style: italic; margin-top: .6vw; }
+.stato-rete.ok { color: #8fd19e; } .stato-rete.bad { color: #ff7b7b; }
+
+/* missione */
+.missione { position: absolute; top: 17vh; left: 50%; transform: translateX(-50%); width: 76vw; text-align: center; z-index: 3; }
+.missione .etichetta { font-family: 'Cinzel', serif; letter-spacing: .25em; color: var(--oro); font-size: 1.1vw; }
+.missione .domanda { font-family: 'Cinzel', serif; font-weight: 700; font-size: 2.5vw; color: var(--cera); margin: 1vw 0 2vw; text-shadow: 0 .3vw .6vw #000; line-height: 1.25; }
+.risposte { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; }
+.risp { display: flex; align-items: center; gap: 1vw; padding: 1vw 1.4vw; border-radius: .8vw; font-size: 1.7vw; text-align: left;
+  background: linear-gradient(160deg, rgba(42,36,43,.92), rgba(16,12,16,.95)); box-shadow: 0 0 0 1px rgba(201,164,92,.45), 0 .6vw 1.5vw rgba(0,0,0,.6); transition: all .6s; }
+.risp b { font-family: 'Cinzel', serif; color: var(--oro); width: 2.4vw; height: 2.4vw; border-radius: 50%; border: 1px solid var(--oro); display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 1.2vw; }
+.risp.giusta { background: linear-gradient(160deg, #2c5a33, #0f2413); box-shadow: 0 0 0 2px #8fd19e, 0 0 2.5vw rgba(120,220,140,.5); transform: scale(1.04); }
+.risp.spenta { opacity: .3; }
+.missione .esito { margin-top: 1.6vw; font-size: 1.7vw; font-style: italic; color: var(--oro2); min-height: 2.4vw; }
+
+/* voto e rivelazione */
+.voto-riga { font-family: 'Cinzel', serif; font-size: 3vw; color: var(--cera); margin-top: 1.5vw; min-height: 4vw; text-shadow: 0 .3vw .6vw #000; }
+.voto-riga .frec { color: var(--sangue2); margin: 0 1vw; }
+.voto-riga.via { animation: pop .5s; }
+.candidati { font-size: 1.5vw; color: var(--oro2); margin-top: 1vw; font-family: 'Cinzel', serif; letter-spacing: .1em; }
+
+/* fine partita */
+.esito-fin { position: absolute; top: 15vh; left: 50%; transform: translateX(-50%); width: 86vw; text-align: center; z-index: 3; }
+.esito-fin .annuncio { font-size: 3.4vw; }
+.premi { display: flex; justify-content: center; gap: 2vw; margin-top: 2vw; flex-wrap: wrap; }
+.premio { background: linear-gradient(160deg, rgba(42,36,43,.9), rgba(16,12,16,.95)); border-radius: 1vw; padding: 1vw 1.6vw; box-shadow: 0 0 0 1px rgba(201,164,92,.4); min-width: 16vw; }
+.premio small { display: block; font-family: 'Cinzel', serif; letter-spacing: .15em; color: var(--smorto); font-size: .85vw; }
+.premio b { display: block; font-family: 'Cinzel', serif; color: var(--oro2); font-size: 1.5vw; margin-top: .3vw; }
+.premio span { font-style: italic; font-size: 1vw; color: var(--smorto); }
+.diario { margin: 1.6vw auto 0; max-width: 60vw; font-size: 1.15vw; color: var(--smorto); font-style: italic; line-height: 1.6; }
+.diario b { color: var(--testo); font-style: normal; }
+
+/* ================= GIOCO VERO: TELEFONO ================= */
+.tel .entra { margin-top: 30px; }
+.tel label.campo { display: block; font-family: 'Cinzel', serif; color: var(--oro2); letter-spacing: .08em; margin: 14px 0 6px; font-size: .9rem; }
+.tel .grande { display: block; width: 100%; margin-top: 16px; font-size: 1.15rem; padding: 14px; }
+.tel .err { color: #ff7b7b; text-align: center; min-height: 1.2em; margin-top: 10px; }
+.tel .nota { color: var(--smorto); font-style: italic; text-align: center; font-size: .92rem; }
+.tel .grosso { font-family: 'Cinzel', serif; text-align: center; color: var(--cera); font-size: 1.15rem; margin: 18px 0; }
+.tel .risposte { grid-template-columns: 1fr; gap: 10px; }
+.tel .risp { font-size: 1.05rem; padding: 14px; border-radius: 12px; color: var(--testo); border: none; width: 100%; }
+.tel .risp b { width: 30px; height: 30px; font-size: .9rem; }
+.tel .risp.sel { box-shadow: 0 0 0 2px var(--oro2), 0 0 14px rgba(240,213,149,.4); }
+.tel .risp.sbagliata { background: linear-gradient(160deg, #5a1a1f, #200709); }
+.tel .domanda { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--cera); text-align: center; margin: 10px 0 14px; }
+.cartaruolo { perspective: 900px; width: 220px; height: 320px; margin: 18px auto 8px; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+.cartaruolo .carta .faccia { border-radius: 16px; gap: 14px; padding: 12px; text-align: center; }
+.cartaruolo .faccia.dorso::after { content: '?'; font-size: 120px; }
+.cartaruolo .faccia .ruolo { font-size: 1.3rem; }
+.cartaruolo .faccia .emblema { width: 80px; height: 80px; }
+.cartaruolo .alleati { font-size: .9rem; color: var(--testo); font-style: italic; }
+.scudo-segreto { text-align: center; color: var(--oro2); font-family: 'Cinzel', serif; font-size: .95rem; margin-top: 6px; }
+.offerta { position: fixed; inset: 0; z-index: 60; background: rgba(10,0,2,.95); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 14px; }
+.offerta h2 { font-family: 'Cinzel', serif; color: #ff5a5a; letter-spacing: .1em; margin: 0; }
+.offerta p { font-style: italic; color: var(--testo); max-width: 30ch; margin: 0; }
+.offerta .riga { display: flex; gap: 10px; width: 100%; max-width: 360px; }
+.offerta .riga .bottone { flex: 1; font-size: 1rem; padding: 12px 8px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: rgba(0,0,0,.9); border: 1px solid var(--oro); color: var(--oro2); padding: 10px 16px; border-radius: 999px; z-index: 70; opacity: 0; pointer-events: none; transition: opacity .3s; font-size: .95rem; text-align: center; max-width: 90vw; }
+.toast.on { opacity: 1; }
+.elenco-tel { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+.elenco-tel span { font-family: 'Cinzel', serif; font-size: .8rem; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(201,164,92,.3); }
+.elenco-tel span.morto { text-decoration: line-through; color: #ff7b7b; }
+.elenco-tel span.traditore { border-color: #ff5a5a; color: #ff9a9a; }
+.inviato { color: #8fd19e; font-size: .85rem; font-style: italic; margin-top: 6px; min-height: 1em; }
+.riga-in { display: flex; gap: 8px; margin-top: 8px; }
+.riga-in input { flex: 1; }
+.riga-in button { font-family: 'Cinzel', serif; background: var(--sangue); color: #fff; border: none; border-radius: 10px; padding: 0 14px; }
+.scelta:disabled { opacity: .35; }
+.stato-tel { text-align: center; font-size: .8rem; color: var(--smorto); margin-top: 18px; }
+.stato-tel.bad { color: #ff7b7b; }
+/* comandi della TV: in alto a sinistra, sotto il giorno, per non coprire i ritratti */
+body:not(.telefono) .comandi { top: 12vh; bottom: auto; left: 1.2vw; right: auto; flex-direction: column; align-items: flex-start; }
+.comandi a { text-decoration: none; }
+/* tanti giocatori: ritratti più piccoli */
+.galleria.molti .cornice { width: 6.6vw; height: 8.2vw; font-size: 2.6vw; }
+.galleria.molti .ritratto.morto::after { height: 9.8vw; }
+.galleria.molti .nome { font-size: .9vw; }
+/* i comandi compaiono solo muovendo il puntatore */
+body:not(.telefono) .comandi { opacity: 0; pointer-events: none; transition: opacity .4s; }
+body.puntatore:not(.telefono) .comandi { opacity: .8; pointer-events: auto; }

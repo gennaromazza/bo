@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Castello delle Ombre · TV</title>
+<link rel="stylesheet" href="css/castello.css">
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+</head>
+<body>
+<div class="scena">
+  <div class="cielo" id="cielo"></div>
+  <div class="luna" id="luna"></div>
+  <svg class="castello" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 600 L0 520 Q400 440 800 470 T1600 500 L1600 600 Z"/>
+    <!-- mura con merli -->
+    <path d="M340 600 V390 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 H1060 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 V600 Z"/>
+    <!-- torre sinistra -->
+    <path d="M290 600 V230 h10 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h10 V600 Z"/>
+    <path d="M285 214 L360 95 L435 214 Z"/>
+    <!-- torre destra -->
+    <path d="M1170 600 V250 h10 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h20 v-20 h20 v20 h10 V600 Z"/>
+    <path d="M1165 234 L1240 120 L1315 234 Z"/>
+    <!-- mastio centrale -->
+    <path d="M640 600 V280 h300 V600 Z"/>
+    <path d="M630 290 L790 190 L950 290 Z"/>
+    <path d="M750 300 V110 h80 V300 Z"/>
+    <path d="M740 118 L790 10 L840 118 Z"/>
+    <path d="M690 600 v-80 a35 35 0 0 1 70 0 v80 Z" fill="#000"/>
+    <!-- finestre -->
+    <rect class="finestra" x="350" y="300" width="14" height="26" rx="7"/>
+    <rect class="finestra f2" x="782" y="160" width="16" height="30" rx="8"/>
+    <rect class="finestra f3" x="1232" y="320" width="14" height="26" rx="7"/>
+    <rect class="finestra f4" x="880" y="360" width="14" height="24" rx="7"/>
+  </svg>
+  <div class="nebbia n2"></div>
+  <div class="nebbia"></div>
+  <div class="braci" id="braci"></div>
+  <div class="candele" id="candele"></div>
+  <div class="vignetta"></div>
+  <div class="lampo rosso" id="lampoRosso"></div>
+  <div class="lampo oro" id="lampoOro"></div>
+
+
+  <header class="testata" id="testata">
+    <h1 class="titolo">IL CASTELLO DELLE OMBRE</h1>
+    <svg class="fregio" viewBox="0 0 300 16"><path d="M0 8 H120 M180 8 H300 M130 8 l10 -6 l10 6 l10 -6 l10 6 M130 8 l10 6 l10 -6 l10 6 l10 -6"/></svg>
+    <div class="sottotitolo" id="sottotitolo"></div>
+  </header>
+  <div class="angolo sx" id="angGiorno" hidden></div>
+  <div class="angolo dx" id="angPremio" hidden><small>MONTEPREMI</small><span class="oro" id="premio">€0</span></div>
+  <div class="conto orologio" id="orologio" hidden>
+    <svg viewBox="0 0 100 100"><circle class="base" cx="50" cy="50" r="44"/><circle class="arco" id="arco" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+    <div class="num" id="contoNum"></div>
+  </div>
+
+  <!-- SALA D'INGRESSO -->
+  <section class="sala" id="sLobby" hidden>
+    <div class="qr-carta">
+      <div id="qr"></div>
+      <div class="codice" id="codice"></div>
+      <div class="url" id="url"></div>
+    </div>
+    <div>
+      <h2>Entrate nel castello</h2>
+      <p>Inquadrate il codice con il telefono, oppure aprite l'indirizzo e scrivete il codice della stanza. Servono da 4 a 10 giocatori.</p>
+      <div class="opzioni-sala">
+        <label>Tavola rotonda
+          <select id="optDisc"><option value="180000">3 minuti</option><option value="300000">5 minuti</option><option value="480000">8 minuti</option></select>
+        </label>
+        <label>Durata della notte
+          <select id="optNotte"><option value="60000">60 secondi</option><option value="90000">90 secondi</option><option value="120000">2 minuti</option></select>
+        </label>
+      </div>
+      <button class="bottone" id="avvia" disabled>Chiudete i cancelli</button>
+      <div class="nota" id="notaLobby"></div>
+      <div class="spett" id="spett"></div>
+      <div class="stato-rete" id="rete">Apertura del portone…</div>
+    </div>
+  </section>
+
+  <!-- SCENA CENTRALE GENERICA -->
+  <section class="centro" id="sCentro" hidden>
+    <h2 class="annuncio" id="cTitolo"></h2>
+    <div class="sussurro" id="cSotto"></div>
+    <div class="voto-riga" id="cRiga"></div>
+    <div class="candidati" id="cExtra"></div>
+  </section>
+
+  <!-- MISSIONE -->
+  <section class="missione" id="sMissione" hidden>
+    <div class="etichetta" id="mEtichetta"></div>
+    <div class="domanda" id="mDomanda"></div>
+    <div class="risposte" id="mRisposte"></div>
+    <div class="esito" id="mEsito"></div>
+  </section>
+
+  <!-- SOSPETTI -->
+  <section class="pannello" id="sSospetti" hidden>
+    <div><h2>Il termometro dei sospetti</h2><div class="barre" id="barre"></div></div>
+    <div><h2>Accuse anonime della notte</h2><div class="pergamene" id="pergamene"></div></div>
+  </section>
+
+  <!-- CARTA DEL RUOLO -->
+  <section class="centro" id="sCarta" hidden style="top: 57%">
+    <h2 class="annuncio" id="kTitolo" style="font-size:2.6vw"></h2>
+    <div class="sussurro" id="kSotto"></div>
+    <div class="carta-wrap"><div class="carta" id="carta">
+      <div class="faccia dorso"></div>
+      <div class="faccia fronte" id="fronte"></div>
+    </div></div>
+  </section>
+
+  <!-- FINE -->
+  <section class="esito-fin" id="sFine" hidden>
+    <h2 class="annuncio" id="fTitolo"></h2>
+    <div class="sussurro" id="fSotto"></div>
+    <div class="premi" id="premi"></div>
+    <div class="diario" id="diario"></div>
+  </section>
+
+  <div class="galleria" id="galleria"></div>
+</div>
+
+<div class="ingresso" id="ingresso">
+  <h1 class="titolo" style="font-size: clamp(28px, 4vw, 64px)">IL CASTELLO DELLE OMBRE</h1>
+  <p class="sottotitolo" id="ingTesto" style="font-size: clamp(14px, 1.4vw, 22px); max-width: 60ch">Alzate il volume e spegnete le luci.</p>
+  <button class="bottone" id="entra">Apri il castello</button>
+</div>
+
+<nav class="comandi" id="comandi">
+  <button id="bPiu" hidden>+1 minuto</button>
+  <button id="bVota" hidden>Votate ora</button>
+  <button id="bSalta" hidden>Avanti</button>
+  <button id="bNuova" hidden>Nuova partita</button>
+  <button id="bAudio">Audio</button>
+  <button id="bSchermo">Schermo intero</button>
+  <a id="bEsci" href="../index.html"><button>Sala giochi</button></a>
+</nav>
+
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>

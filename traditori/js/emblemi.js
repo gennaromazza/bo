@@ -1,0 +1,3 @@
+// Emblemi delle carte ruolo (SVG).
+export const EMBLEMA_TRADITORE = '<svg class="emblema" viewBox="0 0 100 100"><path d="M50 6 L56 60 L50 70 L44 60 Z" fill="#d8d8d8"/><rect x="32" y="60" width="36" height="6" rx="3" fill="#c9a45c"/><rect x="46" y="66" width="8" height="20" fill="#5a1a1a"/><circle cx="50" cy="90" r="5" fill="#c9a45c"/></svg>';
+export const EMBLEMA_LEALE = '<svg class="emblema" viewBox="0 0 100 100"><path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="#3b2f14" stroke="#f0d595" stroke-width="4"/><path d="M50 26 C56 36 60 42 50 56 C40 42 44 36 50 26 Z" fill="#ffcf6b"/><rect x="45" y="56" width="10" height="20" rx="2" fill="#f6e7c1"/></svg>';

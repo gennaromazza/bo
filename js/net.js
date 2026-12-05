@@ -15,8 +15,9 @@ export function randomCode() {
 
 // ---------------- HOST (TV) ----------------
 export class Host {
-  constructor(code, { onMessage, onClose, onReady, onError }) {
+  constructor(code, { onMessage, onClose, onReady, onError, prefix = PREFIX }) {
     this.code = code;
+    this.prefix = prefix;
     this.conns = new Map(); // connId -> conn
     this.onMessage = onMessage;
     this.onClose = onClose;
@@ -27,7 +28,7 @@ export class Host {
   }
 
   _startLocal() {
-    this.bc = new BroadcastChannel(PREFIX + this.code);
+    this.bc = new BroadcastChannel(this.prefix + this.code);
     this.bc.onmessage = (e) => {
       const { from, to, data } = e.data;
       if (to !== 'host') return;
@@ -39,7 +40,7 @@ export class Host {
   }
 
   _startPeer(attempt) {
-    this.peer = new Peer(PREFIX + this.code, { debug: 0 });
+    this.peer = new Peer(this.prefix + this.code, { debug: 0 });
     this.peer.on('open', () => this.onReady());
     this.peer.on('connection', (conn) => {
       const id = conn.connectionId;
@@ -74,8 +75,9 @@ export class Host {
 
 // ---------------- CLIENT (telefono) ----------------
 export class Client {
-  constructor(code, { onMessage, onStatus }) {
+  constructor(code, { onMessage, onStatus, prefix = PREFIX }) {
     this.code = code.toUpperCase();
+    this.prefix = prefix;
     this.onMessage = onMessage;
     this.onStatus = onStatus;
     this.local = isLocal();
@@ -89,7 +91,7 @@ export class Client {
 
   _startLocal() {
     this.id = 'c' + Math.random().toString(36).slice(2);
-    this.bc = new BroadcastChannel(PREFIX + this.code);
+    this.bc = new BroadcastChannel(this.prefix + this.code);
     this.bc.onmessage = (e) => { if (e.data.to === this.id) this.onMessage(e.data.data); };
     window.addEventListener('beforeunload', () => this.bc.postMessage({ from: this.id, to: 'host', data: { type: '_bye' } }));
     this.connected = true;
@@ -110,7 +112,7 @@ export class Client {
 
   _connect() {
     if (this.conn) { try { this.conn.close(); } catch { /* ignora */ } }
-    const conn = this.peer.connect(PREFIX + this.code, { reliable: true });
+    const conn = this.peer.connect(this.prefix + this.code, { reliable: true });
     this.conn = conn;
     conn.on('open', () => { this.connected = true; this._opened(); });
     conn.on('data', (d) => this.onMessage(d));

@@ -39,6 +39,17 @@ Dalla sala d'attesa della TV, con **"✎ Le nostre frasi"**, potete aggiungerne 
 
 I valori della ruota si cambiano in `js/wheel.js`.
 
+## Il Castello delle Ombre
+
+Il secondo gioco della sala: un gioco di inganni e deduzione per 4–10 giocatori, con atmosfera gotica. Si apre da `traditori/tv.html` (TV) e `traditori/play.html` (telefoni); le regole complete sono in `traditori/regole.html`.
+
+- Ruoli segreti Leale/Traditore sul telefono (la carta si scopre tenendola premuta).
+- Ogni giorno: missione a quiz (montepremi e scudo segreto), Tavola Rotonda, voto con rivelazione a effetto.
+- Ogni notte: tutti hanno qualcosa da fare sul telefono (sospetti, accuse anonime, presentimenti; i Traditori scelgono la vittima), poi la colazione con la scoperta della vittima.
+- Reclutamento dopo il primo Traditore bandito, fantasmi che scommettono, finale con "Fine dei giochi" o "Bandiamo ancora".
+- Si può giocare a distanza: chi è lontano usa il telefono come tutti e può aprire lo **schermo spettatore** (`traditori/tv.html?room=CODICE&spettatore=1`).
+- Durata della Tavola Rotonda e della notte si scelgono nella sala d'ingresso. Le domande sono in `traditori/js/domande.js`.
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni né build.
