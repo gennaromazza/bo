@@ -60,7 +60,7 @@ Il terzo gioco della sala, adatto a grandi e piccoli perché non serve leggere: 
 - **Tipi di round**: i primi due sono "Copia" (il modello resta sulla TV), poi a round alterni c'è "A memoria" (il modello si vede per qualche secondo, poi cala il sipario; sul telefono si può **sbirciare** per 3 secondi, ma costa il 15% dei punti del round). L'ultimo round è la **Finale** a punti doppi.
 - **Punteggio**: si confronta la costruzione con il modello provando tutte le posizioni sulla tavoletta e tutte le rotazioni di 90° (non conta dove hai costruito né da che lato). Colore giusto = 1, colore sbagliato = ½, i mattoncini in più tolgono precisione. Punti = 1000 × precisione, più fino a 500 di bonus velocità (solo con almeno il 75% di precisione), più 250 per un modello perfetto e 100 al più veloce tra i perfetti.
 - Ai livelli alti la tavolozza contiene anche **colori trabocchetto** che nel modello non ci sono.
-- I 37 modelli sono in `mattoncini/js/modelli.js`, disegnati a strati con una lettera per colore. La difficoltà si calcola da sola da pezzi, colori e altezza. I test controllano che ogni modello si possa costruire (nessun mattoncino sospeso nel vuoto).
+- I 56 modelli (con 6 dinosauri e tanti animali) sono in `mattoncini/js/modelli.js`, disegnati a strati con una lettera per colore. La difficoltà si calcola da sola da pezzi, colori e altezza. I test controllano che ogni modello si possa costruire (nessun mattoncino sospeso nel vuoto).
 - La grafica 3D usa [three.js](https://threejs.org/) (`vendor/three.module.min.js`, licenza MIT in `vendor/LICENSE-three.txt`).
 
 ## Tecnica

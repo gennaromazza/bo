@@ -77,6 +77,65 @@ const M = [
     ['ooo', '...', '.o.'],
     ['o.o', '...', '.o.'],
     ['...', '...', '.o.']] },
+  // ---- dinosauri ----
+  { id: 'dino-cucciolo', nome: 'un dinosauro cucciolo', strati: [['.g.g.'], ['gggg.'], ['...g.'], ['...gg']] },
+  { id: 'pterodattilo', nome: 'uno pterodattilo', strati: [
+    ['.....', '..k..', '.....'],
+    ['.....', '..n..', '.....'],
+    ['.....', 'nnnnn', '.....'],
+    ['..n..', '..n..', '..y..']] },
+  { id: 'tirannosauro', nome: 'un tirannosauro', strati: [['..g.g.'], ['..g.g.'], ['ggggg.'], ['..gggg'], ['...ggw'], ['..ggkg']] },
+  { id: 'stegosauro', nome: 'uno stegosauro', strati: [
+    ['.g..g.', '......', '.g..g.'],
+    ['.gggg.', 'gggggg', '.gggg.'],
+    ['......', 'wrrrr.', '......'],
+    ['......', '.r..r.', '......']] },
+  { id: 'brontosauro', nome: 'un brontosauro', strati: [
+    ['..l..l..', '..l..l..'],
+    ['llllll..', '.lllll..'],
+    ['..lllll.', '..lll...'],
+    ['......l.', '........'],
+    ['......ll', '........']] },
+  { id: 'triceratopo', nome: 'un triceratopo', strati: [
+    ['.o..o..', '.o..o..'],
+    ['ooooooo', 'ooooooo'],
+    ['.ooooyw', '.ooooyw'],
+    ['.....y.', '.....y.']] },
+  // ---- animali ----
+  { id: 'coccinella', nome: 'una coccinella', strati: [['rkr', 'rkr', '.k.'], ['k..', '..k', '...']] },
+  { id: 'rana', nome: 'una ranocchia', strati: [['g.g', 'ggg', 'g.g'], ['...', 'ggg', 'w.w']] },
+  { id: 'maialino', nome: 'un maialino', strati: [['pp', '..', 'pp', '..', '..'], ['pp', 'pp', 'pp', 'pp', 'rr'], ['..', '..', '..', 'pp', '..'], ['..', '..', '..', 'p.', '..']] },
+  { id: 'serpente', nome: 'un serpente', strati: [
+    ['gggg.', '...g.', 'gggg.', 'g....', 'ggggr'],
+    ['.....', '.....', '.....', '.....', '...g.']] },
+  { id: 'granchio', nome: 'un granchio', strati: [['r...r', 'rrrrr', '.rrr.', 'rr.rr'], ['.....', '.....', '.k.k.', '.....']] },
+  { id: 'coniglio', nome: 'un coniglietto', strati: [['ww', 'ww'], ['ww', 'ww'], ['..', 'ww'], ['..', 'ww'], ['..', 'pp']] },
+  { id: 'lumaca', nome: 'una lumaca', strati: [['yyyyy'], ['.nnny'], ['.nnny'], ['..n..']] },
+  { id: 'farfalla', nome: 'una farfalla', strati: [['oo.oo', 'oykyo', '..k..', 'oykyo', 'oo.oo']] },
+  { id: 'balena', nome: 'una balena', strati: [['.bbbbb'], ['bbbbbb'], ['b.bbb.'], ['...c..'], ['...c..']] },
+  { id: 'polpo', nome: 'un polpo', strati: [
+    ['..v..', '.vvv.', 'vvvvv', '.vvv.', '..v..'],
+    ['.....', '.vvv.', '.vvv.', '.wvw.', '.....'],
+    ['.....', '..v..', '.vvv.', '..v..', '.....']] },
+  { id: 'mucca', nome: 'una mucca', strati: [
+    ['kw', '..', '..', 'wk', '..'],
+    ['ww', 'wk', 'kw', 'ww', 'pp'],
+    ['ww', 'kw', 'ww', 'ww', 'ww'],
+    ['..', '..', '..', '..', 'kk']] },
+  { id: 'giraffa', nome: 'una giraffa', strati: [
+    ['y..y.', 'y..y.'],
+    ['y..y.', 'y..y.'],
+    ['yyyy.', 'ynyy.'],
+    ['...y.', '...n.'],
+    ['...y.', '...y.'],
+    ['...yy', '...yy'],
+    ['...n.', '...n.']] },
+  { id: 'elefante', nome: 'un elefantino', strati: [
+    ['c..c.', '.....', 'c..c.'],
+    ['c..c.', '....c', 'c..c.'],
+    ['cccc.', 'ccccc', 'cccc.'],
+    ['cccp.', 'ccccc', 'cccp.'],
+    ['...p.', '...c.', '...p.']] },
 ];
 
 // cella: [x, y, z, colore]
