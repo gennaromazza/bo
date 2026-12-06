@@ -6,6 +6,7 @@ import { MODELLI, LETTERE } from './modelli.js';
 import { Palco, normalizza } from './mattoni3d.js';
 import { Host, randomCode, isLocal, swapId, sameName } from '../../js/net.js';
 import { unlockAudio, sfx, setMuted } from '../../js/sound.js';
+import { parla, setVoce, REGOLE, TIPI_VOCE } from './voce.js';
 import { PREFIX, esc, mmss, pti, perc, tinta, logo, stelle, TIPI } from './comune.js';
 
 const $ = (s) => document.querySelector(s);
@@ -40,7 +41,17 @@ const etichettaAudio = () => { $('#bAudio').textContent = muto ? 'Audio: no' : '
 etichettaAudio();
 $('#bAudio').onclick = () => { muto = !muto; setMuted(muto); localStorage.setItem('mattoncini-muto', muto ? '1' : '0'); etichettaAudio(); };
 $('#bSchermo').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
-$('#entra').onclick = () => { unlockAudio(); $('#ingresso').hidden = true; };
+$('#entra').onclick = () => { unlockAudio(); $('#ingresso').hidden = true; if (V?.phase === 'lobby') parla('Benvenuti a Mastro Mattoncino! Inquadrate il codice con il telefono per entrare.'); };
+
+// voce narrante: spiega il gioco ad alta voce per chi non sa ancora leggere
+let voceOn = localStorage.getItem('mattoncini-voce') !== '0';
+setVoce(voceOn);
+const etichettaVoce = () => { $('#bVoce').textContent = voceOn ? 'Voce: sì' : 'Voce: no'; };
+etichettaVoce();
+$('#bVoce').onclick = () => { voceOn = !voceOn; setVoce(voceOn); localStorage.setItem('mattoncini-voce', voceOn ? '1' : '0'); etichettaVoce(); };
+$('#bRegole').onclick = () => { unlockAudio(); parla(REGOLE, { subito: true, forza: true }); };
+const NUM = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'];
+const numero = (n) => NUM[n] || String(n);
 
 // =====================================================================
 //  ARBITRO
@@ -154,12 +165,16 @@ function startHost() {
   broadcast(true);
 }
 
-function drawQR() {
+function joinUrl() {
   const u = new URL('play.html', location.href);
   u.search = '';
   u.searchParams.set('room', code);
   if (isLocal()) u.searchParams.set('local', '1');
-  const url = u.toString();
+  return u.toString();
+}
+
+function drawQR() {
+  const url = joinUrl();
   const qr = qrcode(0, 'M');
   qr.addData(url); qr.make();
   $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true });
@@ -232,6 +247,7 @@ function entra(prev) {
     $('#iTipo').textContent = t.titolo;
     $('#iSpiega').textContent = t.spiega;
     sfx.start();
+    parla(`Round ${numero(V.round.n)} di ${numero(V.settings.rounds)}. ${TIPI_VOCE[V.round.type]}`, { subito: true });
   }
 
   if (ph === 'memorize' || ph === 'build') {
@@ -250,8 +266,9 @@ function entra(prev) {
       if (nascosto) return;
       groupViews[gi] = palco.vista($(`.gruppo[data-g="${gi}"] .vista`), g.model.cells, { spin: 0.07, drop: true });
     });
-    if (ph === 'build' && !memoria) sfx.ding();
-    if (prev?.phase === 'memorize') sfx.pass();
+    if (ph === 'build' && !memoria) { sfx.ding(); parla('Via! Costruite!'); }
+    if (ph === 'memorize') parla('Guardate bene il modello!', { subito: true });
+    if (prev?.phase === 'memorize') { sfx.pass(); parla('Sipario! Ora costruitelo a memoria!', { subito: true }); }
   }
 
   if (ph === 'reveal') rivela();
@@ -259,8 +276,30 @@ function entra(prev) {
   if (ph === 'end') fine();
 }
 
+// Avviso sulla TV quando qualcuno perde il collegamento (pagina chiusa per sbaglio, telefono spento…),
+// con QR e codice per rientrare: si ritrova la sua costruzione e il suo punteggio.
+function renderOffline() {
+  const box = $('#offBanner');
+  const on = new Set(V.online);
+  const off = V.phase === 'lobby' ? [] : V.players.filter((p, i) => !on.has(i));
+  box.hidden = !off.length;
+  if (!off.length) { box.dataset.k = ''; return; }
+  const nomi = off.map((p) => esc(p.name)).join(', ');
+  const key = nomi + code;
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  parla(`${off.map((p) => p.name).join(' e ')}: ${off.length > 1 ? 'avete' : 'hai'} perso il collegamento. Inquadra il codice sulla televisione per rientrare.`);
+  const qr = qrcode(0, 'M'); qr.addData(joinUrl()); qr.make();
+  const sito = new URL('../', location.href).toString().replace(/^https?:\/\//, '');
+  box.innerHTML = `<div class="offqr">${qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true })}</div>
+    <div><div class="offtit">📵 ${nomi} ${off.length > 1 ? 'hanno' : 'ha'} perso il collegamento</div>
+    Per rientrare inquadra il QR, oppure apri <b>${esc(sito)}</b> e tocca «Rientra nella partita».
+    Codice stanza <b class="offcode">${code}</b>. Ritrovi la tua costruzione e i tuoi punti!</div>`;
+}
+
 // aggiornamenti continui: tempo, lista giocatori, avanzamento
 function aggiorna() {
+  renderOffline();
   const ph = V.phase;
   const t = $('#timer');
   const showT = ['memorize', 'build'].includes(ph) && V.left != null;
@@ -268,7 +307,7 @@ function aggiorna() {
   if (showT) {
     t.textContent = (ph === 'memorize' ? '👀 ' : '⏱ ') + mmss(V.left);
     t.classList.toggle('urgente', ph === 'build' && V.left <= 10);
-    if (ph === 'build' && V.left <= 10 && V.left > 0 && lastTick !== V.left) { lastTick = V.left; sfx.timer(); }
+    if (ph === 'build' && V.left <= 10 && V.left > 0 && lastTick !== V.left) { if (V.left === 10 && lastTick !== null) parla('Ultimi dieci secondi!'); lastTick = V.left; sfx.timer(); }
   }
 
   if (ph === 'lobby') {
@@ -313,6 +352,7 @@ function rivela() {
         <div class="nm">${esc(V.players[i].name)}</div><div class="perc" data-perc="${i}">0%</div><div class="pti" data-pti="${i}"></div></div>`).join('')}</div>
     </div>`).join('');
   V.round.groups.forEach((g, gi) => palco.vista(sec.querySelector(`[data-orig="${gi}"]`), g.model.cells, { spin: 0.05 }));
+  if (elapsed < 1500) parla(['Tempo scaduto! Vediamo com\'è andata.', ...V.round.groups.map((g) => `Era ${g.model.nome}!`)], { subito: true });
   ordine.forEach((i, k) => {
     const at = 2500 + k * 1800 - elapsed;
     const card = sec.querySelector(`[data-op="${i}"]`);
@@ -336,6 +376,8 @@ function rivela() {
         const step = (t) => { const k2 = Math.min(1, (t - t0) / 900); p.textContent = Math.round(r.acc * 100 * k2) + '%'; if (k2 < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
         r.acc >= 1 ? sfx.win() : sfx.ding();
+        const pc = Math.round(r.acc * 100);
+        parla(`${V.players[i].name}: ${r.acc >= 1 ? 'perfetto!' : pc + ' per cento' + (pc >= 90 ? ', bravissimo!' : '')}`);
       }
       p.style.color = r.acc >= 0.9 ? 'var(--verde)' : r.acc >= 0.6 ? 'var(--arancio)' : 'var(--rosso)';
       if (i === best && k === ordine.length - 1 && ordine.length > 1) card.classList.add('top');
@@ -354,6 +396,7 @@ function classifica() {
     return `<div class="carta riga-cl" style="animation-delay:${k * 0.12}s"><span class="pos">${['🥇', '🥈', '🥉'][k] || k + 1}</span>${av(i)}
       <span>${esc(p.name)} ${stelle(p.lv)}</span><span class="delta">+${pti(p.result?.total)}</span><span class="tot">${pti(p.score)}</span></div>`;
   }).join('');
+  if (ord.length) parla(`In testa alla classifica c'è ${V.players[ord[0]].name}!`, { subito: true });
 }
 
 // ---------- fine ----------
@@ -377,6 +420,7 @@ function fine() {
   if (saliti[0]?.up > 0) premi.push(['🚀 Ha fatto carriera', `${V.players[saliti[0].i].name} · è salito di ${saliti[0].up} livell${saliti[0].up > 1 ? 'i' : 'o'}`]);
   $('#premi').innerHTML = premi.map(([t, d]) => `<div class="carta"><b>${t}</b>${esc(d)}</div>`).join('');
   sfx.win();
+  if (ord.length) parla(`Ha vinto ${V.players[ord[0]].name}! Bravissimi tutti, siete grandi costruttori!`, { subito: true });
 }
 
 startHost();

@@ -4,6 +4,7 @@ import { unlockAudio, sfx } from '../../js/sound.js';
 import { THREE, makeRenderer, makeScene, makePlate, Costruzione, Orbita, Palco } from './mattoni3d.js';
 import { COLORI } from './modelli.js';
 import { LIVELLI } from './engine.js';
+import { parla, REGOLE, AIUTO_COSTRUZIONE, TIPI_VOCE } from './voce.js';
 import { PREFIX, esc, mmss, pti, perc, logo, stelle, TIPI } from './comune.js';
 
 const $ = (s) => document.querySelector(s);
@@ -98,12 +99,14 @@ function pagina() {
       return `<div class="intesta"><div class="logo">${logo('CIAO ' + me.name.toUpperCase())}</div><p>Che costruttore sei?</p></div>
         <div class="box"><div class="livelli">${[1, 2, 3, 4, 5].map((lv) => `<button class="livello ${ME.lv === lv ? 'sel' : ''}" data-lv="${lv}">
           <span class="ico">${LV_ICO[lv]}</span><span class="col">${LIVELLI[lv]} ${stelle(lv)}<small>${LV_DESC[lv]}</small></span></button>`).join('')}</div>
-          <p class="sotto" style="margin:14px 0 0">Il livello cambia da solo durante la partita: se costruisci bene e in fretta, sali!</p></div>
+          <p class="sotto" style="margin:14px 0 0">Il livello cambia da solo durante la partita: se costruisci bene e in fretta, sali!</p>
+          <button class="btn blu ascolta" data-ascolta="regole">🔊 Ascolta come si gioca</button></div>
         <p class="piccolo">Quando ci sono tutti, si parte dalla TV.</p>
         <button class="btn bianco" data-esci style="margin-top:8px">Esci</button>`;
     case 'intro': {
       const t = TIPI[V.round.type];
-      return attesa('📺', `Round ${V.round.n}: ${t.titolo}`, `${t.spiega}<br><br>Sei ${LIVELLI[ME.lv]} ${stelle(ME.lv)}`);
+      return attesa('📺', `Round ${V.round.n}: ${t.titolo}`, `${t.spiega}<br><br>Sei ${LIVELLI[ME.lv]} ${stelle(ME.lv)}`) +
+        '<button class="btn bianco ascolta" data-ascolta="round">🔊 Ascolta</button>';
     }
     case 'reveal': case 'scores': {
       const r = ME.result;
@@ -135,6 +138,12 @@ function pagina() {
 document.addEventListener('click', (e) => {
   const lv = e.target.closest('[data-lv]');
   if (lv) { const n = Number(lv.dataset.lv); localStorage.setItem('mattoncini-lv', String(n)); act({ type: 'level', lv: n }); navigator.vibrate?.(15); }
+  const asc = e.target.closest('[data-ascolta]');
+  if (asc) {
+    unlockAudio();
+    if (asc.dataset.ascolta === 'regole') parla(REGOLE, { subito: true, forza: true });
+    if (asc.dataset.ascolta === 'round' && V?.round) parla(TIPI_VOCE[V.round.type], { subito: true, forza: true });
+  }
   if (e.target.closest('[data-esci]')) { net?.send({ type: 'leave' }); forgetGame(); location.href = '../index.html'; }
 });
 
@@ -359,6 +368,7 @@ $('#tSvuota').onclick = () => {
 };
 $('#gSx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) + Math.PI / 2; };
 $('#gDx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) - Math.PI / 2; };
+$('#gAiuto').onclick = () => { unlockAudio(); parla(V?.phase === 'memorize' ? 'Guarda bene il modello sulla televisione: tra poco sparisce!' : AIUTO_COSTRUZIONE, { subito: true, forza: true }); };
 $('#gSu').onclick = () => { orb.pitch = orb.pitch > 1.2 ? 0.75 : 1.45; orb.apply(); };
 
 // "Fatto!" va tenuto premuto: così non si consegna per sbaglio

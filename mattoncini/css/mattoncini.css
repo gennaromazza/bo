@@ -81,6 +81,8 @@ body.tv { overflow: hidden; font-size: 1.15vw; }
 #sLobby select { font: inherit; font-size: 1.1vw; font-weight: 800; padding: .4vw; border-radius: .6vw; border: .2vw solid #dfe7f3; color: var(--ink); background: #f6f9fd; }
 #sLobby .avvio { display: flex; align-items: center; gap: 1.2vw; }
 #sLobby .avvio .btn { font-size: 1.8vw; }
+#sLobby .avvio #bRegole { font-size: 1.25vw; padding: .8em 1em; flex: none; }
+#sLobby .avvio .nota { flex: 1; }
 #sLobby .nota { font-weight: 800; color: var(--ink); font-size: 1.15vw; }
 #sLobby .destra { display: flex; flex-direction: column; gap: 1vw; }
 .vetrina { flex: 1; position: relative; min-height: 18vw; }
@@ -190,6 +192,17 @@ body.tv { overflow: hidden; font-size: 1.15vw; }
 .ingresso .btn { font-size: 2.2vw; }
 .avviso { position: fixed; top: 10vh; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: .6em 1.4em; border-radius: 999px; font-weight: 800; z-index: 9; font-size: 1.3vw; }
 
+/* avviso: qualcuno è uscito, ecco come rientrare */
+.offbanner { position: fixed; left: 50%; top: 11.5vh; transform: translateX(-50%); z-index: 9; display: flex; gap: 1vw; align-items: center; max-width: 62vw;
+  background: #fff; border: .25vw solid var(--rosso); border-radius: 1.2vw; padding: .7vw 1.1vw; box-shadow: 0 .5vw 1.5vw rgba(0,0,0,.25);
+  font-size: 1.15vw; font-weight: 700; line-height: 1.35; animation: offin .4s cubic-bezier(.2,1.4,.4,1); }
+.offbanner b { font-weight: 900; }
+.offbanner .offcode { color: var(--blu); letter-spacing: .15em; }
+.offbanner .offtit { color: var(--rosso); font-weight: 900; font-size: 1.35vw; }
+.offqr { background: #fff; width: 8vw; flex: none; }
+.offqr svg { display: block; width: 100%; height: auto; }
+@keyframes offin { from { opacity: 0; transform: translate(-50%, -2vw); } }
+
 /* =================================================================== */
 /*  TELEFONO                                                            */
 /* =================================================================== */
@@ -203,6 +216,7 @@ body.tel { font-size: 16px; overflow: hidden; height: 100dvh; overscroll-behavio
 .tel input { width: 100%; font: inherit; font-size: 20px; font-weight: 800; padding: 12px 14px; border-radius: 14px; border: 3px solid #dfe7f3; margin-bottom: 14px; color: var(--ink); }
 .tel input:focus { outline: none; border-color: var(--blu); }
 .tel .btn { display: block; width: 100%; font-size: 20px; }
+.tel .btn.ascolta { margin-top: 14px; }
 .tel .err { color: var(--rosso); font-weight: 800; min-height: 1.3em; margin-top: 8px; }
 .tel .piccolo { text-align: center; margin-top: 18px; font-weight: 800; color: var(--ink) !important; }
 .tel .piccolo a { color: var(--blu); }
