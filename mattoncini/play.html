@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5bbcff">
+<title>Mastro Mattoncino · Costruttore</title>
+<link rel="stylesheet" href="css/mattoncini.css">
+<script src="../vendor/peerjs.min.js"></script>
+</head>
+<body class="tel">
+
+<section class="pag" id="join">
+  <div class="intesta"><div class="logo" id="logo"></div><p>Guarda la TV e ricostruisci il modello!</p></div>
+  <form id="joinForm">
+    <label for="nameIn">Il tuo nome</label>
+    <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Es. Sofia">
+    <div id="codeRow">
+      <label for="codeIn">Codice della stanza (lo vedi sulla TV)</label>
+      <input id="codeIn" maxlength="4" autocapitalize="characters" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:.3em">
+    </div>
+    <button class="btn blu" type="submit">Entra nel cantiere</button>
+    <div class="err" id="joinErr"></div>
+  </form>
+  <p class="piccolo"><a href="../index.html">Torna alla sala giochi</a></p>
+</section>
+
+<section class="pag" id="pagina" hidden></section>
+
+<section id="cantiere" hidden>
+  <div class="barra-alta"><span class="nm" id="cNome"></span><span class="pezzi" id="cPezzi">🧱 0</span><span class="tempo" id="cTempo"></span></div>
+  <div class="area">
+    <canvas id="tela"></canvas>
+    <div class="giro">
+      <button id="gSx" aria-label="Gira a sinistra">⟲</button>
+      <button id="gDx" aria-label="Gira a destra">⟳</button>
+      <button id="gSu" aria-label="Guarda dall'alto">⤒</button>
+    </div>
+    <div class="attrezzi">
+      <button id="tGomma" aria-label="Gomma">🧽</button>
+      <button id="tAnnulla" aria-label="Annulla">↶</button>
+      <button id="tSvuota" aria-label="Svuota">🗑</button>
+    </div>
+    <div class="suggerimento" id="sugg">Tocca per mettere un mattoncino · trascina per girare · tieni premuto per togliere</div>
+    <div class="anteprima" id="anteprima" hidden><div class="cap">Sbirciata! 👀</div></div>
+    <div class="velo" id="velo" hidden></div>
+  </div>
+  <div class="tavolozza" id="tavolozza"></div>
+  <div class="fondo">
+    <button class="btn bianco sbircia" id="bSbircia" hidden>👀 Sbircia</button>
+    <button class="btn" id="bFatto"><span class="riemp" id="riemp"></span>Fatto! <small>(tieni premuto)</small></button>
+  </div>
+</section>
+
+<div class="stato-tel" id="stato"></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

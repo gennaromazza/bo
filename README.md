@@ -50,6 +50,19 @@ Il secondo gioco della sala: un gioco di inganni e deduzione per 4–10 giocator
 - Si può giocare a distanza: chi è lontano usa il telefono come tutti e può aprire lo **schermo spettatore** (`traditori/tv.html?room=CODICE&spettatore=1`).
 - Durata della Tavola Rotonda e della notte si scelgono nella sala d'ingresso. Le domande sono in `traditori/js/domande.js`.
 
+## Mastro Mattoncino
+
+Il terzo gioco della sala, adatto a grandi e piccoli perché non serve leggere: **sulla TV gira un modello 3D fatto di mattoncini e ognuno lo ricostruisce sul proprio telefono**. Da 2 a 8 giocatori. Si apre da `mattoncini/tv.html` (TV) e `mattoncini/play.html` (telefoni).
+
+- **Sul telefono** c'è una tavoletta 3D: si tocca per mettere un mattoncino (sulla tavoletta o su un lato di un altro mattoncino), si trascina per girare la vista, si allarga con due dita per ingrandire, si tiene premuto un mattoncino per toglierlo. Ci sono anche la gomma, "annulla", i pulsanti per girare di 90° e per guardare dall'alto. Quando hai finito tieni premuto **"Fatto!"**.
+- **Livelli**: in sala d'ingresso ognuno sceglie il suo livello sul telefono (da Apprendista ★ ad Architetto ★★★★★). Durante la partita il livello si aggiusta da solo: se costruisci perfetto e in fretta (o molto bene due volte di fila) sali, se sbagli molto scendi. Il telefono ricorda il livello per la partita successiva.
+- **Ognuno al suo livello** (predefinito): i giocatori vengono divisi in al massimo 3 gruppi di livello e ogni gruppo ha il suo modello e il suo tempo. Con **"Tutti lo stesso"** si costruisce un solo modello di livello medio.
+- **Tipi di round**: i primi due sono "Copia" (il modello resta sulla TV), poi a round alterni c'è "A memoria" (il modello si vede per qualche secondo, poi cala il sipario; sul telefono si può **sbirciare** per 3 secondi, ma costa il 15% dei punti del round). L'ultimo round è la **Finale** a punti doppi.
+- **Punteggio**: si confronta la costruzione con il modello provando tutte le posizioni sulla tavoletta e tutte le rotazioni di 90° (non conta dove hai costruito né da che lato). Colore giusto = 1, colore sbagliato = ½, i mattoncini in più tolgono precisione. Punti = 1000 × precisione, più fino a 500 di bonus velocità (solo con almeno il 75% di precisione), più 250 per un modello perfetto e 100 al più veloce tra i perfetti.
+- Ai livelli alti la tavolozza contiene anche **colori trabocchetto** che nel modello non ci sono.
+- I 37 modelli sono in `mattoncini/js/modelli.js`, disegnati a strati con una lettera per colore. La difficoltà si calcola da sola da pezzi, colori e altezza. I test controllano che ogni modello si possa costruire (nessun mattoncino sospeso nel vuoto).
+- La grafica 3D usa [three.js](https://threejs.org/) (`vendor/three.module.min.js`, licenza MIT in `vendor/LICENSE-three.txt`).
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni né build.

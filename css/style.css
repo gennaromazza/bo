@@ -313,3 +313,8 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .rientra { display: block; margin: 0 auto 18px; max-width: 720px; text-align: center; padding: 14px 18px; border-radius: 16px;
   background: linear-gradient(#ffd23f, #f0a500); color: #2a1600; font-weight: 800; text-decoration: none; font-size: 1.1rem; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 .rientra small { display: block; font-weight: 600; opacity: .8; font-size: .85rem; }
+.game-card.toy { background: linear-gradient(160deg, #3aa8f0, #1f5fd6); box-shadow: 0 0 0 2px #ffd21f; }
+.game-card.toy h2 { color: #ffd21f; }
+.game-card.toy p { color: #e6f3ff; }
+.game-card.toy .gbtn.tvb { background: linear-gradient(#ffe066, #ffc400); color: #3a2500; }
+.game-card.toy .gbtn:not(.tvb) { background: #e0262f; }

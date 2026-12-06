@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5bbcff">
+<title>Mastro Mattoncino · TV</title>
+<link rel="stylesheet" href="css/mattoncini.css">
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+</head>
+<body class="tv">
+<div class="nuvole" id="nuvole"></div>
+<div class="banco"></div>
+<canvas id="palco"></canvas>
+
+<header class="testa">
+  <div class="logo" id="logoTesta"></div>
+  <div class="info" id="info"></div>
+  <div class="spazio"></div>
+  <div class="timer" id="timer" hidden></div>
+</header>
+
+<!-- SALA D'INGRESSO -->
+<section class="scena" id="sLobby" hidden>
+  <div class="carta qr-box">
+    <div id="qr"></div>
+    <div class="codice" id="codice"></div>
+    <div class="url" id="url"></div>
+  </div>
+  <div class="centro">
+    <div class="titolone"><div class="logo" id="logoGrande"></div>
+      <p>Guarda il modello sulla TV e ricostruiscilo sul telefono, mattoncino dopo mattoncino!</p></div>
+    <div class="passi">
+      <div class="carta"><span class="ico">📱</span>Inquadra il QR code e scegli il tuo livello</div>
+      <div class="carta"><span class="ico">👀</span>Guarda il modello che gira sulla TV</div>
+      <div class="carta"><span class="ico">🧱</span>Costruiscilo uguale, più in fretta che puoi</div>
+    </div>
+    <div class="carta opzioni">
+      <label>Round
+        <select id="optRounds"><option value="4">4 (veloce)</option><option value="6">6</option><option value="8">8</option><option value="10">10</option></select>
+      </label>
+      <label>Modelli
+        <select id="optSame"><option value="0">Ognuno al suo livello</option><option value="1">Tutti lo stesso</option></select>
+      </label>
+      <label>Round a memoria
+        <select id="optMemory"><option value="1">Sì</option><option value="0">No</option></select>
+      </label>
+    </div>
+    <div class="avvio">
+      <button class="btn" id="avvia" disabled>Si costruisce!</button>
+      <div class="nota" id="notaLobby"></div>
+    </div>
+  </div>
+  <div class="destra">
+    <div class="carta vetrina" id="vetrina"><div class="cartellino">Un esempio di modello</div></div>
+    <div class="carta giocatori"><h3>Costruttori</h3><div class="lista" id="listaGioc"></div>
+      <div class="stato-rete" id="rete">Apro il cantiere…</div></div>
+  </div>
+</section>
+
+<!-- INTRO DEL ROUND -->
+<section class="scena" id="sIntro" hidden>
+  <div><div class="num" id="iNum"></div><div class="tipo" id="iTipo"></div><div class="spiega" id="iSpiega"></div></div>
+</section>
+
+<!-- COSTRUZIONE -->
+<section class="scena" id="sBuild" hidden>
+  <div class="gruppi" id="gruppi"></div>
+  <div class="squadra" id="squadra"></div>
+</section>
+
+<!-- RIVELAZIONE -->
+<section class="scena" id="sReveal" hidden></section>
+
+<!-- CLASSIFICA -->
+<section class="scena" id="sScores" hidden>
+  <h2 id="clTitolo">Classifica</h2>
+  <div class="classifica" id="classifica"></div>
+</section>
+
+<!-- FINE -->
+<section class="scena" id="sEnd" hidden>
+  <h2>Grandi costruttori!</h2>
+  <div class="podio" id="podio"></div>
+  <div class="premi" id="premi"></div>
+</section>
+
+<div class="ingresso" id="ingresso">
+  <div class="logo" id="logoIngresso"></div>
+  <p>Alzate il volume e prendete i telefoni.</p>
+  <button class="btn" id="entra">Apri il cantiere</button>
+</div>
+
+<nav class="comandi" id="comandi">
+  <button id="bPiu" hidden>+30 secondi</button>
+  <button id="bSalta" hidden>Avanti</button>
+  <button id="bNuova" hidden>Nuova partita</button>
+  <button id="bAudio">Audio</button>
+  <button id="bSchermo">Schermo intero</button>
+  <a href="../index.html">Sala giochi</a>
+</nav>
+<div class="avviso" id="avviso" hidden></div>
+
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>
