@@ -37,7 +37,7 @@ export function addPlayer(s, id, name, lv) {
   if (ex) { if (name) ex.name = name.slice(0, 14); return ex; }
   if (s.phase !== 'lobby' || s.players.length >= MAX_PLAYERS) return null;
   const p = { id, name: (name || 'Ospite').slice(0, 14), lv: clampLv(lv ?? 2), streak: 0, score: 0,
-    build: [], done: false, doneAt: null, peeks: 0, history: [] };
+    build: [], done: false, doneAt: null, peeks: 0, history: [], prova: 'no' };
   s.players.push(p);
   return p;
 }
@@ -271,6 +271,11 @@ export function act(s, id, a, now) {
   const p = s.players.find((x) => x.id === id);
   if (!p) return { error: 'Non sei in questa partita.' };
   switch (a.type) {
+    case 'prova':
+      // prova guidata sul telefono prima della partita: 'in' = sta provando, 'pronto' = l'ha finita
+      if (s.phase !== 'lobby') return null;
+      if (['no', 'in', 'pronto'].includes(a.stato)) p.prova = p.prova === 'pronto' && a.stato === 'no' ? 'pronto' : a.stato;
+      return null;
     case 'level':
       if (s.phase !== 'lobby') return { error: 'Il livello si sceglie prima di iniziare.' };
       p.lv = clampLv(a.lv);
@@ -331,7 +336,7 @@ export function publicView(s, now) {
         model: showModel ? g.model : null, left: s.phase === 'build' ? Math.max(0, Math.ceil((g.deadline - now) / 1000)) : null, time: g.time })),
     } : null,
     players: s.players.map((p) => ({
-      name: p.name, lv: p.lv, score: p.score, done: p.done, placed: p.build.length, peeks: p.peeks,
+      name: p.name, lv: p.lv, score: p.score, done: p.done, prova: p.prova || 'no', placed: p.build.length, peeks: p.peeks,
       build: ['reveal', 'scores', 'end'].includes(s.phase) ? p.build : null,
       result: r && ['reveal', 'scores', 'end'].includes(s.phase) ? r.results[p.id] || null : null,
       history: s.phase === 'end' ? p.history : null,

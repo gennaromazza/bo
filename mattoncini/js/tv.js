@@ -192,6 +192,7 @@ let V = null;
 let lastScene = -1;
 let timers = [];
 let lastTick = null;
+let annunciatoPronti = false;
 let vetrinaV = null;
 let vetrinaT = null;
 const groupViews = [];
@@ -313,11 +314,20 @@ function aggiorna() {
   if (ph === 'lobby') {
     const on = new Set(V.online);
     $('#listaGioc').innerHTML = V.players.length ? V.players.map((p, i) => `
-      <div class="gioc ${on.has(i) ? '' : 'off'}">${av(i)}<span class="nm">${esc(p.name)}</span>${stelle(p.lv)}<button class="x" data-rm="${i}" title="Togli">✕</button></div>`).join('')
+      <div class="gioc ${on.has(i) ? '' : 'off'}">${av(i)}<span class="nm">${esc(p.name)}</span><span class="prova-st">${p.prova === 'pronto' ? '✅ pronto' : p.prova === 'in' ? '🧱 sta provando' : ''}</span>${stelle(p.lv)}<button class="x" data-rm="${i}" title="Togli">✕</button></div>`).join('')
       : '<div class="vuoto">Nessuno ancora… inquadrate il QR code!</div>';
     const n = V.players.length;
     $('#avvia').disabled = n < E.MIN_PLAYERS;
-    $('#notaLobby').textContent = n < E.MIN_PLAYERS ? `Servono almeno ${E.MIN_PLAYERS} costruttori.` : `${n} costruttori pronti. Ognuno ha scelto il suo livello sul telefono.`;
+    const pronti = V.players.filter((p) => p.prova === 'pronto').length;
+    const provano = V.players.filter((p) => p.prova === 'in').length;
+    $('#notaLobby').textContent = n < E.MIN_PLAYERS ? `Servono almeno ${E.MIN_PLAYERS} costruttori.`
+      : provano ? `${provano} ${provano > 1 ? 'stanno' : 'sta'} ancora facendo la prova sul telefono… aspettate un attimo!`
+        : pronti === n ? `Tutti pronti! Premete «Si costruisce!»`
+          : `${n} costruttori. Chi non ha mai giocato può toccare «Prova a costruire» sul telefono.`;
+    // quando tutti hanno finito la prova, la TV lo annuncia
+    const tuttiPronti = n >= E.MIN_PLAYERS && pronti === n;
+    if (tuttiPronti && !annunciatoPronti) parla('Tutti pronti! Quando volete, premete: si costruisce!');
+    annunciatoPronti = tuttiPronti;
   }
 
   if (ph === 'memorize' || ph === 'build') {

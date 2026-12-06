@@ -174,7 +174,8 @@ export class Orbita {
 
 // distanza della camera perché un modello di queste misure stia tutto nell'inquadratura
 export function fitRadius(w, d, h, aspect = 1, fov = 35) {
-  const span = Math.max(Math.hypot(w, d) * 1.1, h * 1.3, 3);
+  // anche il piatto girevole deve stare (quasi) tutto nell'inquadratura
+  const span = Math.max(Math.hypot(w, d) * 1.1, (Math.max(w, d) * 1.5 + 1.8) * 0.85, h * 1.3, 3);
   const k = aspect < 1 ? 1 / aspect : 1;
   return (span * 0.72 * k) / Math.tan((fov * Math.PI) / 360) + 1.5;
 }

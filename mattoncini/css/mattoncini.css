@@ -93,6 +93,7 @@ body.tv { overflow: hidden; font-size: 1.15vw; }
 .gioc { display: flex; align-items: center; gap: .6vw; font-weight: 800; font-size: 1.2vw; }
 .gioc .av { width: 2.2vw; height: 2.2vw; border-radius: .5vw; display: grid; place-items: center; color: #fff; font-weight: 900; flex: none; }
 .gioc .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gioc .prova-st { font-size: .9vw; color: var(--verde); white-space: nowrap; }
 .gioc .x { background: none; color: var(--muted); font-size: 1.1vw; padding: 0 .3vw; }
 .gioc.off { opacity: .45; }
 .vuoto { color: var(--muted); font-weight: 700; }
@@ -106,6 +107,7 @@ body.tv { overflow: hidden; font-size: 1.15vw; }
 #sIntro .tipo { font-size: 8vw; font-weight: 900; margin: .2em 0 .15em; color: #fff; text-shadow: 0 .5vw 0 rgba(0,0,0,.18); animation: entra .6s cubic-bezier(.2,1.6,.4,1) both; }
 #sIntro .spiega { font-size: 2vw; font-weight: 800; background: #fff; border-radius: 999px; padding: .5em 1.2em; box-shadow: var(--ombra); display: inline-block; }
 @keyframes entra { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+@keyframes guida-in { from { transform: translateY(20px); opacity: 0; } }
 
 /* ---- costruzione ---- */
 #sBuild { display: flex; flex-direction: column; gap: 1.2vw; }
@@ -244,6 +246,7 @@ body.tel { font-size: 16px; overflow: hidden; height: 100dvh; overscroll-behavio
 .barra-alta { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 6px; font-weight: 900; }
 .barra-alta .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.25); font-size: 17px; }
 .barra-alta .pezzi, .barra-alta .tempo { background: #fff; border-radius: 999px; padding: 5px 12px; box-shadow: 0 3px 0 rgba(0,0,0,.12); font-size: 16px; font-variant-numeric: tabular-nums; }
+.barra-alta .tempo:empty { display: none; }
 .barra-alta .tempo.urgente { background: var(--rosso); color: #fff; }
 .area { flex: 1; position: relative; min-height: 0; }
 #tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
@@ -270,6 +273,17 @@ body.tel { font-size: 16px; overflow: hidden; height: 100dvh; overscroll-behavio
 .velo.trasparente .fumetto { background: var(--verde); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 900; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 .anteprima { position: absolute; left: 50%; top: 12px; width: 62%; aspect-ratio: 1; transform: translateX(-50%); background: #fff7cf; border-radius: 20px; box-shadow: 0 6px 0 rgba(0,0,0,.15); z-index: 4; }
 .anteprima .cap { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-weight: 900; }
+.esci-prova { width: 36px; height: 36px; border-radius: 50%; background: #fff; font-weight: 900; font-size: 16px; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.guida { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; background: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: 0 5px 0 rgba(0,0,0,.15); border: 3px solid var(--giallo); }
+.guida.nuovo { animation: guida-in .45s cubic-bezier(.2,1.5,.4,1); }
+.guida .passo { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.guida .testo { font-size: 19px; font-weight: 900; margin: 4px 0 8px; line-height: 1.25; }
+.guida .riga { display: flex; gap: 8px; }
+.guida .riga button { flex: 1; background: #eef3fa; border-radius: 12px; padding: 8px; font-weight: 800; color: var(--ink); }
+.modellino { position: absolute; left: 50%; top: 10px; width: 44%; aspect-ratio: 1; transform: translateX(-50%); background: #fff7cf; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.15); z-index: 2; border: 3px solid var(--giallo); }
+.modellino .cap { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-weight: 900; font-size: 13px; }
+.tel .prova-box { border: 3px solid var(--giallo); }
+.tel .prova-box h2 { font-size: 22px; }
 .stato-tel { position: fixed; top: 0; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 13px; z-index: 30; }
 .stato-tel.bad { background: var(--rosso); color: #fff; padding: 4px; }
 .toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; opacity: 0; transition: .25s; z-index: 40; pointer-events: none; white-space: nowrap; }

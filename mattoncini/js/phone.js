@@ -3,8 +3,8 @@ import { Client, isLocal, rememberGame, forgetGame } from '../../js/net.js';
 import { unlockAudio, sfx } from '../../js/sound.js';
 import { THREE, makeRenderer, makeScene, makePlate, Costruzione, Orbita, Palco } from './mattoni3d.js';
 import { COLORI } from './modelli.js';
-import { LIVELLI } from './engine.js';
-import { parla, REGOLE, AIUTO_COSTRUZIONE, TIPI_VOCE } from './voce.js';
+import { LIVELLI, compare } from './engine.js';
+import { parla, zitto as zittisci, REGOLE, AIUTO_COSTRUZIONE, TIPI_VOCE } from './voce.js';
 import { PREFIX, esc, mmss, pti, perc, logo, stelle, TIPI } from './comune.js';
 
 const $ = (s) => document.querySelector(s);
@@ -25,6 +25,19 @@ const B = {
   attivo: false, roundKey: null, size: 6, height: 6, palette: [], colore: null,
   cells: new Map(), storia: [], gomma: false, inviaT: null, piazzati: 0,
 };
+
+// ---------- prova guidata (prima della partita, solo sul telefono) ----------
+const MODELLINO = [[1, 1, 0, 'r'], [2, 1, 0, 'r'], [2, 1, 1, 'y']];
+const PASSI = [
+  { id: 'colore', testo: '👇 Tocca un colore qui sotto', voce: 'Proviamo! Per prima cosa, tocca un colore, qui sotto.' },
+  { id: 'metti', testo: '👆 Tocca la tavoletta verde per mettere un mattoncino', voce: 'Bene! Ora tocca la tavoletta verde, per mettere un mattoncino.' },
+  { id: 'sopra', testo: '⬆️ Tocca il mattoncino per metterne un altro sopra', voce: 'Bravo! Adesso tocca la cima del mattoncino, per metterne un altro sopra.' },
+  { id: 'gira', testo: '🔄 Trascina il dito sulla tavoletta per girarla', voce: 'Ottimo! Ora appoggia il dito e trascinalo, per girare la tavoletta.' },
+  { id: 'togli', testo: '✋ Tieni premuto un mattoncino per toglierlo (oppure usa la gomma 🧽)', voce: 'Perfetto! Per togliere un mattoncino, tienilo premuto un pochino. Oppure usa la gomma.' },
+  { id: 'copia', testo: '🏗️ Ora costruisci uguale il modellino che vedi in alto!', voce: 'Bravissimo! Adesso costruisci uguale il modellino che vedi in alto: due mattoncini rossi, e uno giallo sopra.' },
+  { id: 'fatto', testo: '🟡 Uguale! Ora tieni premuto il pulsante giallo «Fatto!»', voce: 'È uguale! Ora tieni premuto il pulsante giallo, Fatto!' },
+];
+const P = { attiva: false, passo: 0, girato: 0, finita: false };
 
 $('#logo').innerHTML = logo();
 
@@ -96,8 +109,11 @@ function pagina() {
   const me = V.players[ME.i];
   switch (V.phase) {
     case 'lobby':
-      return `<div class="intesta"><div class="logo">${logo('CIAO ' + me.name.toUpperCase())}</div><p>Che costruttore sei?</p></div>
-        <div class="box"><div class="livelli">${[1, 2, 3, 4, 5].map((lv) => `<button class="livello ${ME.lv === lv ? 'sel' : ''}" data-lv="${lv}">
+      return `<div class="intesta"><div class="logo">${logo('CIAO ' + me.name.toUpperCase())}</div></div>
+        <div class="box prova-box">${me.prova === 'pronto'
+          ? '<h2>✅ Sei pronto!</h2><p class="sotto">Hai fatto la prova. Vuoi riprovare?</p><button class="btn bianco" data-prova>🧱 Rifai la prova</button>'
+          : '<h2>🧱 Mai giocato?</h2><p class="sotto">Prova a costruire un modellino: ti spiego tutti i pulsanti, passo dopo passo.</p><button class="btn" data-prova>🧱 Prova a costruire</button>'}</div>
+        <div class="box"><h2 style="font-size:20px">Che costruttore sei?</h2><div class="livelli">${[1, 2, 3, 4, 5].map((lv) => `<button class="livello ${ME.lv === lv ? 'sel' : ''}" data-lv="${lv}">
           <span class="ico">${LV_ICO[lv]}</span><span class="col">${LIVELLI[lv]} ${stelle(lv)}<small>${LV_DESC[lv]}</small></span></button>`).join('')}</div>
           <p class="sotto" style="margin:14px 0 0">Il livello cambia da solo durante la partita: se costruisci bene e in fretta, sali!</p>
           <button class="btn blu ascolta" data-ascolta="regole">🔊 Ascolta come si gioca</button></div>
@@ -144,6 +160,11 @@ document.addEventListener('click', (e) => {
     if (asc.dataset.ascolta === 'regole') parla(REGOLE, { subito: true, forza: true });
     if (asc.dataset.ascolta === 'round' && V?.round) parla(TIPI_VOCE[V.round.type], { subito: true, forza: true });
   }
+  if (e.target.closest('[data-prova]')) { unlockAudio(); avviaProva(); }
+  if (e.target.closest('[data-provafine]')) chiudiProva();
+  if (e.target.closest('[data-provaancora]')) avviaProva();
+  if (e.target.closest('[data-salta]')) avanzaProva();
+  if (e.target.closest('[data-riascolta]')) parla(PASSI[P.passo]?.voce, { subito: true, forza: true });
   if (e.target.closest('[data-esci]')) { net?.send({ type: 'leave' }); forgetGame(); location.href = '../index.html'; }
 });
 
@@ -154,9 +175,14 @@ function render() {
     lastPhase = V.phase;
   }
   if (V.phase === 'end') localStorage.setItem('mattoncini-lv', String(ME.lv));
+  if (P.attiva && V.phase !== 'lobby') {
+    // la partita è partita mentre si provava: si va al gioco vero
+    P.attiva = false; B.roundKey = null; $('#guida').hidden = true; $('#modellino').hidden = true; $('#velo').hidden = true;
+  }
+  if (P.attiva) { show('cantiere'); return; }
   if (V.phase === 'memorize' || V.phase === 'build') { show('cantiere'); cantiere(); return; }
   show('pagina');
-  const k = JSON.stringify([V.phase, V.scene, ME.lv, ME.result, V.players.map((p) => p.score), V.players[ME.i]?.name]);
+  const k = JSON.stringify([V.phase, V.scene, ME.lv, ME.result, V.players.map((p) => p.score), V.players[ME.i]?.name, V.players[ME.i]?.prova]);
   if (k === lastKey) return;
   lastKey = k;
   $('#pagina').innerHTML = pagina();
@@ -174,8 +200,8 @@ const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
 const orb = new Orbita(camera, { yaw: -0.5, pitch: 0.75, radius: 14 });
 const ray = new THREE.Raycaster();
 
-function nuovoCantiere() {
-  B.size = ME.plate.size; B.height = ME.plate.height; B.palette = ME.palette;
+function nuovoCantiere(pl = ME.plate, palette = ME.palette, build = ME.build) {
+  B.size = pl.size; B.height = pl.height; B.palette = palette;
   B.cells = new Map(); B.storia = []; B.gomma = false; B.piazzati = 0;
   if (!B.palette.includes(B.colore)) B.colore = B.palette[0];
   scene = makeScene(B.size);
@@ -191,7 +217,7 @@ function nuovoCantiere() {
   B.raggioBase = orb.radius;
   orb.apply();
   // se il telefono si era scollegato, la TV gli restituisce quello che aveva costruito
-  if (ME.build?.length) { ME.build.forEach(([x, y, z, c]) => B.cells.set(`${x},${y},${z}`, c)); cs.setCells(celle(), { pop: false }); }
+  if (build?.length) { build.forEach(([x, y, z, c]) => B.cells.set(`${x},${y},${z}`, c)); cs.setCells(celle(), { pop: false }); }
   $('#tavolozza').innerHTML = B.palette.map((c) => `<button class="colore" data-col="${c}" style="background:${COLORI[c].hex}" aria-label="${COLORI[c].nome}"></button>`).join('');
   $('#sugg').style.opacity = 1;
   aggiornaAttrezzi();
@@ -236,15 +262,17 @@ function aggiornaAttrezzi() {
   document.querySelectorAll('.colore').forEach((el) => el.classList.toggle('sel', !B.gomma && el.dataset.col === B.colore));
 }
 
-const puoCostruire = () => B.attivo && V?.phase === 'build' && ME && !ME.done;
+const puoCostruire = () => B.attivo && (P.attiva ? !P.finita : V?.phase === 'build' && ME && !ME.done);
 
 function invia() {
+  if (P.attiva) { controllaCopia(); return; }
   clearTimeout(B.inviaT);
   B.inviaT = setTimeout(() => act({ type: 'build', cells: celle() }), 150);
 }
 
 function metti(x, y, z) {
   if (x < 0 || y < 0 || z < 0 || x >= B.size || y >= B.size || z >= B.height) { toast(z >= B.height ? 'Più in alto non si può!' : 'Sei fuori dalla tavoletta'); return; }
+  if (!B.colore) { toast('Prima scegli un colore qui sotto 👇'); return; }
   const k = `${x},${y},${z}`;
   if (B.cells.has(k)) return;
   B.cells.set(k, B.colore);
@@ -253,6 +281,8 @@ function metti(x, y, z) {
   navigator.vibrate?.(12);
   sfx.tick();
   if (++B.piazzati === 3) $('#sugg').style.opacity = 0;
+  evento(z > 0 ? 'sopra' : 'metti');
+  if (z > 0) evento('metti');
   aggiornaAttrezzi(); invia();
 }
 function togli(k) {
@@ -261,6 +291,7 @@ function togli(k) {
   B.cells.delete(k);
   cs.setCells(celle());
   navigator.vibrate?.(30);
+  evento('togli');
   aggiornaAttrezzi(); invia();
 }
 
@@ -321,6 +352,8 @@ canvas.addEventListener('pointermove', (e) => {
     if (!gesto.mosso) return;
     orb.goalYaw = null;
     orb.yaw -= dx * 0.011;
+    P.girato += Math.abs(dx * 0.011) + Math.abs(dy * 0.008);
+    if (P.girato > 1.2) evento('gira');
     orb.pitch = Math.max(0.12, Math.min(1.45, orb.pitch + dy * 0.008));
     orb.apply();
   } else if (punti.size === 2 && gesto.pinch) {
@@ -350,6 +383,7 @@ $('#tavolozza').addEventListener('click', (e) => {
   if (!c) return;
   B.colore = c.dataset.col; B.gomma = false;
   navigator.vibrate?.(10);
+  evento('colore');
   aggiornaAttrezzi();
 });
 $('#tGomma').onclick = () => { B.gomma = !B.gomma; aggiornaAttrezzi(); };
@@ -366,9 +400,9 @@ $('#tSvuota').onclick = () => {
   for (const [k, c] of B.cells) B.storia.push({ k, prima: c, dopo: null });
   B.cells.clear(); cs.setCells([]); aggiornaAttrezzi(); invia();
 };
-$('#gSx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) + Math.PI / 2; };
-$('#gDx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) - Math.PI / 2; };
-$('#gAiuto').onclick = () => { unlockAudio(); parla(V?.phase === 'memorize' ? 'Guarda bene il modello sulla televisione: tra poco sparisce!' : AIUTO_COSTRUZIONE, { subito: true, forza: true }); };
+$('#gSx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) + Math.PI / 2; evento('gira'); };
+$('#gDx').onclick = () => { orb.goalYaw = (orb.goalYaw ?? orb.yaw) - Math.PI / 2; evento('gira'); };
+$('#gAiuto').onclick = () => { unlockAudio(); if (P.attiva) { parla(PASSI[P.passo]?.voce || AIUTO_COSTRUZIONE, { subito: true, forza: true }); return; } parla(V?.phase === 'memorize' ? 'Guarda bene il modello sulla televisione: tra poco sparisce!' : AIUTO_COSTRUZIONE, { subito: true, forza: true }); };
 $('#gSu').onclick = () => { orb.pitch = orb.pitch > 1.2 ? 0.75 : 1.45; orb.apply(); };
 
 // "Fatto!" va tenuto premuto: così non si consegna per sbaglio
@@ -382,6 +416,7 @@ function holdAnim() {
   if (k >= 1) {
     holdT = null; riemp.style.width = '0';
     if (!puoCostruire()) return;
+    if (P.attiva) { if (PASSI[P.passo]?.id === 'fatto') finisciProva(); else toast('Prima segui le istruzioni qui sopra 🙂'); return; }
     clearTimeout(B.inviaT);
     act({ type: 'done', cells: celle() });
     navigator.vibrate?.([30, 40, 80]);
@@ -415,6 +450,89 @@ $('#bSbircia').onclick = () => {
   vistaAnteprima = palcoAnteprima.vista(box, ME.target, { spin: 0.12 });
   setTimeout(() => { box.hidden = true; palcoAnteprima.togli(vistaAnteprima); }, 3000);
 };
+
+// ---------- prova guidata ----------
+let palcoModellino = null;
+function avviaProva() {
+  P.attiva = true; P.passo = 0; P.girato = 0; P.finita = false;
+  act({ type: 'prova', stato: 'in' });
+  show('cantiere');
+  B.roundKey = null;
+  nuovoCantiere({ size: 5, height: 4 }, ['r', 'y', 'g', 'b'], []);
+  B.colore = null;
+  aggiornaAttrezzi();
+  $('#cNome').textContent = '🧱 Prova';
+  $('#cTempo').textContent = '';
+  $('#sugg').style.opacity = 0;
+  $('#velo').hidden = true;
+  $('#bSbircia').hidden = true;
+  $('#bFatto').disabled = false;
+  $('#bEsciProva').hidden = false;
+  $('#modellino').hidden = true;
+  mostraPasso();
+}
+function mostraPasso() {
+  const ps = PASSI[P.passo];
+  const g = $('#guida');
+  g.hidden = false;
+  g.innerHTML = `<div class="passo">Passo ${P.passo + 1} di ${PASSI.length}</div><div class="testo">${ps.testo}</div>
+    <div class="riga"><button data-riascolta>🔊 Riascolta</button><button data-salta>Salta ›</button></div>`;
+  g.classList.remove('nuovo'); void g.offsetWidth; g.classList.add('nuovo');
+  parla(ps.voce, { subito: true, forza: true });
+  if (ps.id === 'copia') {
+    // si riparte da una tavoletta pulita e appare il modellino da copiare
+    B.cells.clear(); B.storia = []; B.gomma = false; cs.setCells([]); aggiornaAttrezzi();
+    const box = $('#modellino');
+    box.hidden = false;
+    if (!palcoModellino) {
+      const c = document.createElement('canvas');
+      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border-radius:18px';
+      box.prepend(c);
+      palcoModellino = new Palco(c);
+    }
+    palcoModellino.svuota();
+    palcoModellino.vista(box, MODELLINO.map(([x, y, z, c]) => [x - 1, y - 1, z, c]), { spin: 0.1 });
+  }
+}
+function evento(tipo) {
+  if (!P.attiva || P.finita) return;
+  if (PASSI[P.passo]?.id === tipo) avanzaProva();
+}
+function avanzaProva() {
+  if (!P.attiva) return;
+  if (PASSI[P.passo]?.id === 'fatto') { finisciProva(); return; }
+  P.passo++;
+  sfx.ding();
+  navigator.vibrate?.([20, 30, 20]);
+  mostraPasso();
+}
+function controllaCopia() {
+  if (PASSI[P.passo]?.id === 'copia' && compare(MODELLINO, celle()).acc >= 1) setTimeout(avanzaProva, 350);
+}
+function finisciProva() {
+  P.finita = true;
+  act({ type: 'prova', stato: 'pronto' });
+  $('#guida').hidden = true;
+  $('#modellino').hidden = true;
+  sfx.win();
+  navigator.vibrate?.([40, 40, 120]);
+  parla('Fantastico! Hai imparato tutto. Sei pronto per giocare!', { subito: true, forza: true });
+  const velo = $('#velo');
+  velo.hidden = false; velo.className = 'velo';
+  velo.innerHTML = `<div><div class="grande">🎉</div><h2>Sei pronto!</h2><p>Hai imparato tutti i pulsanti.<br>Ora aspetta che la partita cominci.</p>
+    <button class="btn" data-provafine style="margin-top:16px">Torna alla sala</button>
+    <button class="btn bianco" data-provaancora style="margin-top:12px">Rifai la prova</button></div>`;
+}
+function chiudiProva() {
+  if (P.attiva && !P.finita) act({ type: 'prova', stato: 'no' });
+  P.attiva = false;
+  zittisci();
+  $('#guida').hidden = true; $('#modellino').hidden = true; $('#velo').hidden = true; $('#bEsciProva').hidden = true;
+  B.roundKey = null;
+  lastKey = '';
+  if (V) render();
+}
+$('#bEsciProva').onclick = chiudiProva;
 
 // ---------- disegno continuo ----------
 let ultimo = performance.now();

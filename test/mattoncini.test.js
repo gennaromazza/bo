@@ -141,4 +141,20 @@ for (let seed = 1; seed <= 40; seed++) play(seed, 2 + (seed % 7), { rounds: 3 + 
   assert.ok(s.round.results.a.total > s.round.results.b.total);
 }
 
+// ---- prova guidata ----
+{
+  const s = E.createGame({});
+  E.addPlayer(s, 'a', 'Anna'); E.addPlayer(s, 'b', 'Bruno');
+  assert.equal(E.publicView(s, 0).players[0].prova, 'no');
+  E.act(s, 'a', { type: 'prova', stato: 'in' }, 0);
+  assert.equal(E.publicView(s, 0).players[0].prova, 'in');
+  E.act(s, 'a', { type: 'prova', stato: 'pronto' }, 0);
+  E.act(s, 'a', { type: 'prova', stato: 'no' }, 0);
+  assert.equal(E.publicView(s, 0).players[0].prova, 'pronto', 'chi ha finito la prova resta pronto');
+  E.act(s, 'a', { type: 'prova', stato: 'boh' }, 0);
+  assert.equal(s.players[0].prova, 'pronto');
+  // il modellino della prova si riconosce anche spostato
+  assert.equal(E.compare([[1, 1, 0, 'r'], [2, 1, 0, 'r'], [2, 1, 1, 'y']], [[3, 0, 0, 'r'], [4, 0, 0, 'r'], [4, 0, 1, 'y']]).acc, 1);
+}
+
 console.log('mattoncini: tutti i test superati');
