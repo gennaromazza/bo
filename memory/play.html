@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfbf3">
+<title>Coppie Geniali · Giocatore</title>
+<link rel="stylesheet" href="css/coppie.css">
+<script src="../vendor/peerjs.min.js"></script>
+</head>
+<body class="tel">
+
+<section class="pag" id="join">
+  <div class="intesta"><div class="logo" id="logo"></div><p>🦉 Trova le coppie e scopri le curiosità!</p></div>
+  <form id="joinForm" class="foglio">
+    <label for="nameIn">Il tuo nome</label>
+    <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="Es. Sofia">
+    <div id="codeRow">
+      <label for="codeIn">Codice della stanza (lo vedi sulla TV)</label>
+      <input id="codeIn" maxlength="4" autocapitalize="characters" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:.3em">
+    </div>
+    <button class="btn blu" type="submit">Entra</button>
+    <div class="err" id="joinErr"></div>
+  </form>
+  <p class="piccolo"><a href="../index.html">Torna alla sala giochi</a></p>
+</section>
+
+<section class="pag" id="pagina" hidden></section>
+
+<section id="gioco" hidden>
+  <div class="barra-alta"><span class="nm" id="gNome"></span><span class="pt" id="gPunti"></span><span class="tempo" id="gTempo"></span></div>
+  <div class="istruzione" id="istr"></div>
+  <div class="tavolo tel-tavolo" id="tTavolo"></div>
+  <div class="piede-tel" id="piede"></div>
+  <div class="sbirciata" id="sbirciata" hidden></div>
+</section>
+
+<div class="stato-tel" id="stato"></div>
+<div class="toast" id="toast"></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

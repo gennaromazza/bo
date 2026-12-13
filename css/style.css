@@ -318,3 +318,8 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .game-card.toy p { color: #e6f3ff; }
 .game-card.toy .gbtn.tvb { background: linear-gradient(#ffe066, #ffc400); color: #3a2500; }
 .game-card.toy .gbtn:not(.tvb) { background: #e0262f; }
+.game-card.quaderno { background: #fdfbf3 linear-gradient(#dfe8f3 1px, transparent 1px) 0 0 / 18px 18px; box-shadow: 0 0 0 2px #ffcf33; }
+.game-card.quaderno h2 { color: #8e5bd8; }
+.game-card.quaderno p { color: #1d2a44; }
+.game-card.quaderno .gbtn.tvb { background: linear-gradient(#ffe066, #ffc400); color: #3a2500; }
+.game-card.quaderno .gbtn:not(.tvb) { background: #2f7de1; color: #fff; }

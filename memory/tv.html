@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fdfbf3">
+<title>Coppie Geniali · TV</title>
+<link rel="stylesheet" href="css/coppie.css">
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+</head>
+<body class="tv">
+
+<header class="testa">
+  <div class="logo" id="logoTesta"></div>
+  <div class="info" id="info"></div>
+  <div class="spazio"></div>
+  <div class="timer" id="timer" hidden></div>
+</header>
+
+<!-- SALA D'INGRESSO -->
+<section class="scena" id="sLobby" hidden>
+  <div class="foglio qr-box">
+    <div id="qr"></div>
+    <div class="codice" id="codice"></div>
+    <div class="url" id="url"></div>
+  </div>
+  <div class="centro">
+    <div class="titolone"><div class="logo" id="logoGrande"></div>
+      <p>Il memory che ti fa diventare più bravo: trova le coppie e scopri una curiosità per ognuna!</p></div>
+    <div class="vetrina" id="vetrina"></div>
+    <div class="foglio opzioni">
+      <div class="riga-opt"><span class="lbl">Si gioca</span>
+        <button class="scelta" data-opt="mode" data-val="turno">🦊 A turno<small>Il memory classico, con i Furbetti</small></button>
+        <button class="scelta" data-opt="mode" data-val="lampo">⚡ Lampo<small>Tutti insieme, vince il più veloce</small></button>
+      </div>
+      <div class="riga-opt"><span class="lbl">Tavolo</span>
+        <button class="scelta mini" data-opt="pairs" data-val="8">16 carte</button>
+        <button class="scelta mini" data-opt="pairs" data-val="12">24 carte</button>
+        <button class="scelta mini" data-opt="pairs" data-val="18">36 carte</button>
+        <button class="scelta mini" data-opt="speciali" data-val="1" id="optSpeciali">🌀👀 Carte speciali</button>
+      </div>
+      <div class="riga-opt"><span class="lbl">Mazzi</span><span id="mazzi"></span></div>
+    </div>
+    <div class="avvio">
+      <button class="btn" id="avvia" disabled>Si gioca!</button>
+      <button class="btn bianco" id="bRegole">🔊 Come si gioca</button>
+      <div class="nota" id="notaLobby"></div>
+    </div>
+  </div>
+  <div class="destra">
+    <div class="foglio giocatori"><h3>Giocatori</h3><div class="lista" id="listaGioc"></div>
+      <div class="stato-rete" id="rete">Apro il quaderno…</div></div>
+    <div class="gufo-dice"><span class="gufo">🦉</span><div class="nuvoletta" id="gufoLobby"></div></div>
+  </div>
+</section>
+
+<!-- PARTITA -->
+<section class="scena" id="sGioco" hidden>
+  <div class="campo">
+    <div class="messaggio" id="messaggio"></div>
+    <div class="tavolo" id="tavolo"></div>
+  </div>
+  <aside class="foglio banco" id="banco"></aside>
+</section>
+
+<!-- FINE -->
+<section class="scena" id="sEnd" hidden>
+  <div class="fine-sx">
+    <h2>Che squadra di geni!</h2>
+    <div class="podio" id="podio"></div>
+    <div class="premi" id="premi"></div>
+  </div>
+  <div class="foglio quaderno"><h3>📒 Il quaderno della serata</h3><div class="pagine" id="quaderno"></div></div>
+</section>
+
+<!-- LO SAPEVI? -->
+<div class="fatto" id="fatto" hidden></div>
+
+<div class="ingresso" id="ingresso">
+  <div class="logo" id="logoIngresso"></div>
+  <p>🦉 Alzate il volume e prendete i telefoni.</p>
+  <button class="btn" id="entra">Apri il quaderno</button>
+</div>
+
+<nav class="comandi" id="comandi">
+  <button id="bSalta" hidden>Avanti</button>
+  <button id="bFine" hidden>Termina</button>
+  <button id="bNuova" hidden>Nuova partita</button>
+  <button id="bAudio">Audio</button>
+  <button id="bVoce">Voce</button>
+  <button id="bSchermo">Schermo intero</button>
+  <a href="../index.html">Sala giochi</a>
+</nav>
+<div class="avviso" id="avviso" hidden></div>
+<div class="offbanner" id="offBanner" hidden></div>
+
+<script type="module" src="js/tv.js"></script>
+</body>
+</html>

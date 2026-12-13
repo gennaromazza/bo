@@ -66,6 +66,20 @@ Il terzo gioco della sala, adatto a grandi e piccoli perché non serve leggere: 
 - I 56 modelli (con 6 dinosauri e tanti animali) sono in `mattoncini/js/modelli.js`, disegnati a strati con una lettera per colore. La difficoltà si calcola da sola da pezzi, colori e altezza. I test controllano che ogni modello si possa costruire (nessun mattoncino sospeso nel vuoto).
 - La grafica 3D usa [three.js](https://threejs.org/) (`vendor/three.module.min.js`, licenza MIT in `vendor/LICENSE-three.txt`).
 
+## Coppie Geniali
+
+Il quarto gioco: **un memory che insegna qualcosa anche ai grandi**. Ogni coppia trovata nasconde una curiosità che il Professor Gufo 🦉 legge ad alta voce. Da 1 a 8 giocatori. Si apre da `memory/tv.html` (TV) e `memory/play.html` (telefoni).
+
+- **Cinque mazzi**: Animali, Bandiere e paesi, Inglese, Numeri, Scienza e spazio. In sala d'ingresso la TV sceglie quali usare, la grandezza del tavolo (16, 24 o 36 carte) e la modalità.
+- **Tre livelli**, scelti da ognuno sul telefono: 🐣 Pulcino (figure uguali, per chi non sa leggere), 🦊 Volpe (coppie che vanno insieme: gallina e pulcino, bandiera e pizza, 7 stelline e il numero 7) e 🦉 Gufo (bandiera e capitale, Oro e Au, 7 × 8 e 56, polpo e «ha 3 cuori», parole inglesi più difficili). Le carte in tavola sono un po' di ogni livello dei presenti, così piccoli e grandi giocano insieme.
+- **🦊 A turno**: chi è di turno gira due carte dal telefono (25 secondi per carta). Se sono compagne prende la coppia, ascolta la curiosità e rigioca, con bonus per le serie. Gli altri intanto possono fare i **Furbetti**: dopo la prima carta toccano di nascosto dove pensano sia la compagna. Se chi gioca sbaglia, il Furbetto più veloce ruba la coppia; se la trova, chi aveva indovinato prende comunque 3 punti.
+- **Carte speciali** (solo a turno): 🌀 **Mescolino** scambia di posto due carte coperte, con l'animazione sulla TV; 👀 **Occhiolino** fa vedere due carte coperte, solo sul telefono di chi l'ha trovato.
+- **⚡ Lampo**: tutte le carte restano scoperte per qualche secondo, poi si coprono. La TV ne scopre una e tutti cercano la compagna sul telefono: 10 punti a chi la trova, più 5, 3 e 1 ai più veloci. Ogni 4 domande c'è un breve ripasso a carte scoperte.
+- **Il quaderno della serata**: alla fine, sulla TV e sui telefoni, ci sono tutte le curiosità scoperte, oltre al podio e ai premi (cacciatore di coppie, serie più lunga, il più furbetto, fulmine).
+- **Voce**: legge le carte girate, le domande, le curiosità e le regole («🔊 Come si gioca»). Le parole inglesi sono pronunciate con una voce inglese.
+- **Rientro facile** come negli altri giochi: QR sulla TV se qualcuno si scollega. Intanto il suo turno viene saltato e i punti restano.
+- Le 179 coppie sono in `memory/js/mazzi.js`. Le bandiere sono disegnate in SVG da `memory/js/carte.js`, perché le bandiere-emoji non si vedono su Windows.
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni né build.
