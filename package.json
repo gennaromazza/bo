@@ -1,1 +1,13 @@
-{ "name": "gira-e-indovina", "private": true, "type": "module", "scripts": { "test": "node test/engine.test.js && node test/traditori.test.js && node test/mattoncini.test.js && node test/coppie.test.js" } }
+{
+  "name": "gira-e-indovina",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:tv": "node strumenti/build-tv.js",
+    "test": "node test/engine.test.js && node test/traditori.test.js && node test/mattoncini.test.js && node test/coppie.test.js && node test/vecchie-tv.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "postcss": "^8.5.0"
+  }
+}

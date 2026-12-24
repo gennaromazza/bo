@@ -32,7 +32,12 @@ for (let i = 0; i < 6; i++) {
   n.style.cssText = `width:${w}vw;height:${w * 0.3}vw;top:${3 + Math.random() * 45}vh;animation-duration:${70 + Math.random() * 80}s;animation-delay:${-Math.random() * 150}s`;
   $('#nuvole').appendChild(n);
 }
-const palco = new Palco($('#palco'));
+let palco;
+try { palco = new Palco($('#palco')); } catch {
+  // browser senza grafica 3D: il resto della pagina (QR compreso) deve funzionare lo stesso
+  palco = { vista: () => null, togli() {}, svuota() {} };
+  setTimeout(() => avviso('Questo browser non riesce a mostrare i modelli 3D: per giocare apri la pagina da un altro dispositivo.', 30000), 0);
+}
 
 // ---------- audio e schermo ----------
 let muto = localStorage.getItem('mattoncini-muto') === '1';
@@ -183,7 +188,7 @@ function drawQR() {
 }
 
 let avvisoT = null;
-function avviso(t) { const a = $('#avviso'); a.textContent = t; a.hidden = false; clearTimeout(avvisoT); avvisoT = setTimeout(() => { a.hidden = true; }, 4000); }
+function avviso(t, ms = 4000) { const a = $('#avviso'); a.textContent = t; a.hidden = false; clearTimeout(avvisoT); avvisoT = setTimeout(() => { a.hidden = true; }, ms); }
 
 // =====================================================================
 //  DISEGNO

@@ -82,7 +82,8 @@ Il quarto gioco: **un memory che insegna qualcosa anche ai grandi**. Ogni coppia
 
 ## Tecnica
 
-- Sito statico (HTML, CSS e JavaScript), senza installazioni né build.
+- Sito statico (HTML, CSS e JavaScript), senza installazioni.
+- **Vecchie smart TV**: i browser di molte TV (per esempio LG fino a webOS 22) non capiscono il JavaScript e il CSS recenti. `js/avvio-tv.js` se ne accorge e carica i file `*.vecchie-tv.js` e `*.vecchie-tv.css`. Dopo ogni modifica alla parte TV vanno rigenerati con `npm install` e `npm run build:tv` (`npm test` avvisa se non sono aggiornati).
 - TV e telefoni si collegano direttamente con WebRTC tramite [PeerJS](https://peerjs.com/), che usa il suo server pubblico gratuito solo per farli "incontrare". Serve una connessione internet, ma non c'è bisogno di stare sulla stessa rete Wi-Fi.
 - La partita è salvata nel browser della TV: se ricarichi la pagina riprende da dove era.
 - Per provare tutto su un solo computer aggiungi `&local=1` all'indirizzo (es. `tv.html?room=PROVA&local=1` e `play.html?room=PROVA&local=1` in altre schede).

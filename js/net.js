@@ -92,6 +92,7 @@ export class Host {
         setTimeout(() => { if (this.peer.disconnected && !this.peer.destroyed) this.peer.reconnect(); }, 3000);
         return;
       }
+      if (err.type === 'browser-incompatible') this.onError?.('Il browser di questa TV non riesce a collegarsi ai telefoni. Apri il gioco da un computer o da una chiavetta collegata alla TV.', true);
       if (err.type === 'unavailable-id') this.onError?.('Codice stanza occupato. Ricarica la pagina per crearne uno nuovo.', true);
     });
   }

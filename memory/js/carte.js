@@ -92,7 +92,7 @@ export function faccia(f) {
       return `<div class="fc fen ${taglia(f.v)}">${esc(f.v)}</div><span class="lingua">EN</span>`;
     case 'c': {
       const col = f.n === 1 ? 1 : f.n <= 4 ? 2 : 3;
-      return `<div class="fc fcnt" style="grid-template-columns:repeat(${col},1fr);font-size:${f.n === 1 ? 52 : f.n <= 4 ? 28 : 21}cqw">${Array.from({ length: f.n }, () => `<span>${esc(f.v)}</span>`).join('')}</div>`;
+      return `<div class="fc fcnt" style="grid-template-columns:repeat(${col},1fr);font-size:calc(var(--cq, 1cqw) * ${f.n === 1 ? 52 : f.n <= 4 ? 28 : 21})">${Array.from({ length: f.n }, () => `<span>${esc(f.v)}</span>`).join('')}</div>`;
     }
     default:
       return `<div class="fc ft ${taglia(f.v)}">${esc(f.v)}</div>`;
