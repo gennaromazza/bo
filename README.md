@@ -39,6 +39,16 @@ Dalla sala d'attesa della TV, con **"✎ Le nostre frasi"**, potete aggiungerne 
 
 I valori della ruota si cambiano in `js/wheel.js`.
 
+### Musica, suoni e voce
+
+Tutto l'audio è generato dal browser (nessun file da scaricare) ed è originale.
+
+- **Musica di sottofondo** (`js/musica.js`) che segue la partita: allegra in sala d'attesa, un tappeto leggero mentre si gioca, più incalzante nell'ultimo round.
+- **Effetti** (`js/sound.js`): scatti della ruota, un suono diverso a seconda di dove si ferma, una nota sempre più acuta per ogni lettera che si gira, tonfo per la lettera che non c'è, conto alla rovescia che si fa urgente, fanfara e applausi per la frase indovinata, sigla finale per il vincitore.
+- **Voce che conduce** (`js/voce.js`): la TV annuncia round, categoria, turno, premio della ruota e risultato. Mentre parla la musica si abbassa. Dipende dalla sintesi vocale del browser: su alcune TV non c'è, e allora il pulsante non compare.
+- Sulla TV, in sala d'attesa e in alto durante la partita, ci sono i pulsanti **🔊 effetti**, **🎵 musica** (alta, media, bassa, spenta) e **🗣 voce**. I browser fanno partire l'audio solo dopo un tocco o un tasto del telecomando: finché non succede, in basso c'è un invito.
+- Sul telefono, quando tocca a te, oltre alla vibrazione si sente un suono.
+
 ## Il Castello delle Ombre
 
 Il secondo gioco della sala: un gioco di inganni e deduzione per 4–10 giocatori, con atmosfera gotica. Si apre da `traditori/tv.html` (TV) e `traditori/play.html` (telefoni); le regole complete sono in `traditori/regole.html`.

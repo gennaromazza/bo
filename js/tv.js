@@ -4,7 +4,9 @@ import { DEFAULT_PHRASES, estimateLevel } from './phrases.js';
 import { layoutPhrase } from './board.js';
 import { WHEEL, WEDGE_DEG, drawWheel } from './wheel.js';
 import { Host, randomCode, isLocal, swapId, sameName } from './net.js';
-import { sfx, unlockAudio, setMuted, isMuted } from './sound.js';
+import { sfx, unlockAudio, setMuted, isMuted, setVolumeMusica, audio } from './sound.js';
+import { suona, riprendi } from './musica.js';
+import { parla, setVoce, zitto, voceDisponibile } from './voce.js';
 import { renderBoard, flashCells, euro, esc, ranking, flipRender } from './ui.js';
 let lastRankHtml = '';
 /* global qrcode */
@@ -148,14 +150,50 @@ function onEvent(res) {
       if (w.t === 'BANCAROTTA') sfx.bankrupt();
       else if (w.t === 'PASSA') sfx.pass();
       else if (w.mystery && S.mysteryActive) sfx.mystery();
+      else if (w.v >= 1000) sfx.bigPrize();
+      else sfx.prize();
       update();
     });
   }
-  if (res.count === 0) sfx.buzz();
-  if (res.solved === true) sfx.win();
+  if (res.count === 0) sfx.thud();
+  // spicchio MISTERO: la lettera c'è, ora bisogna scegliere
+  if (res.count > 0 && S.step === 'mystery') setTimeout(() => sfx.suspense(), res.count * 500 + 300);
+  if (res.solved === true) sfx.fanfare();
   if (res.solved === false) sfx.buzz();
-  if (res.mystery === '5000') sfx.win();
+  if (res.mystery === '5000') { sfx.bigPrize(); sfx.applause(2.5); }
   if (res.mystery === 'BANCAROTTA') sfx.bankrupt();
+}
+
+// ---------- musica e voce ----------
+// La musica segue il momento della partita; la voce legge i messaggi del conduttore.
+function musicaGiusta(v) {
+  suona(v.phase === 'lobby' || v.phase === 'end' ? 'attesa' : v.round === 3 ? 'finale' : 'gioco');
+}
+let dettoSeq = S.seq; // dopo un ricaricamento non si ripete l'ultimo messaggio
+let dettaManche = S.phase === 'play' ? `${S.round}-${S.mancheInRound}` : null;
+const NUMERI = ['', 'uno', 'due', 'tre'];
+function narra(v) {
+  if (v.seq === dettoSeq || v.phase === 'lobby' || !v.message) return;
+  dettoSeq = v.seq;
+  const t = v.message.text;
+  if (/gira la ruota/.test(t)) return; // qui parlano gli scatti della ruota
+  const frasi = [];
+  const manche = `${v.round}-${v.mancheInRound}`;
+  if (v.phase === 'play' && manche !== dettaManche) {
+    // comincia una manche: round, categoria e chi parte
+    dettaManche = manche;
+    if (v.mancheInRound === 0) {
+      frasi.push(`Round ${NUMERI[v.round]}.`);
+      frasi.push(v.roundType === 'fast' ? 'Round veloce: niente ruota. Scegliete una casella, e poi provate la soluzione.'
+        : v.round === 3 ? 'Ultimo round! Attenti agli spicchi mistero.' : 'Si gira la ruota! Chiamate le consonanti, e indovinate la frase.');
+    } else frasi.push('Nuova manche.');
+    frasi.push(`La categoria è: ${v.puzzle.category.toLowerCase()}.`, `Tocca a ${v.players[v.turn].name}!`);
+  } else {
+    frasi.push(t);
+    if (v.phase === 'mancheEnd' && v.puzzle?.solution) frasi.push(`La frase era: ${v.puzzle.solution.toLowerCase()}.`);
+    if (v.phase === 'end') frasi.push('Complimenti a tutti!');
+  }
+  parla(frasi, { subito: true });
 }
 
 // ---------- ruota ----------
@@ -218,7 +256,7 @@ setInterval(() => {
   const left = timerLeft();
   $('#timer').textContent = left !== null ? left : '';
   $('#timer').classList.toggle('show', left !== null);
-  if (left !== null && left <= 5 && left > 0) sfx.timer();
+  if (left !== null && left <= 10 && left > 0) sfx.clock(left);
   if (left === 0) {
     timer.key = null;
     E.act(S, S.turn, { type: 'pass' });
@@ -245,7 +283,7 @@ function scheduleNext() {
 function goNext() {
   clearInterval(nextT); nextT = null;
   E.nextManche(S, phrases());
-  if (S.phase === 'end') sfx.win(); else sfx.start();
+  if (S.phase === 'end') sfx.champion(); else sfx.start();
   update();
 }
 
@@ -272,6 +310,8 @@ function renderOffline() {
 function render() {
   renderOffline();
   const v = E.publicView(S);
+  musicaGiusta(v);
+  narra(v);
   document.body.dataset.phase = v.phase;
 
   // lobby
@@ -294,7 +334,7 @@ function render() {
 
   // tabellone
   const newly = renderBoard($('#board'), v.puzzle);
-  if (newly.length) flashCells($('#board'), newly, (k) => sfx.ding());
+  if (newly.length) flashCells($('#board'), newly, (k) => sfx.letter(k));
   $('#category').textContent = v.puzzle ? v.puzzle.category : '';
 
   // ruota
@@ -422,22 +462,58 @@ document.addEventListener('click', (e) => {
   if (rm) { E.removePlayer(S, rm.dataset.rm); for (const [c, pid] of connPlayer) if (pid === rm.dataset.rm) { host.send(c, { type: 'rejected', text: 'Sei stato rimosso dalla partita.' }); connPlayer.delete(c); } update(); }
 });
 $('#startBtn').onclick = () => {
-  unlockAudio();
   localStorage.setItem('gi-fast', $('#fastChk').checked ? '1' : '0');
   localStorage.setItem('gi-diff', $('#diffSel').value);
   applyDifficulty(S);
   if (E.startGame(S, phrases(), Math.random, { fastRound: $('#fastChk').checked })) { sfx.start(); update(); }
 };
 $('#nextBtn').onclick = () => goNext();
-$('#acceptBtn').onclick = () => { E.acceptLastWrong(S); sfx.win(); update(); };
+$('#acceptBtn').onclick = () => { E.acceptLastWrong(S); sfx.fanfare(); update(); };
 $('#newGameBtn').onclick = () => { S = freshGame(S.players); update(); };
 $('#quitBtn').onclick = () => {
   if (!confirm('Vuoi interrompere la partita e tornare alla sala d\'attesa? I punteggi andranno persi.')) return;
   S = freshGame(S.players); update();
 };
-$('#muteBtn').onclick = () => { setMuted(!isMuted()); $('#muteBtn').textContent = isMuted() ? '🔇' : '🔊'; };
-$('#fsBtn').onclick = () => { unlockAudio(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
-document.addEventListener('pointerdown', unlockAudio, { once: true });
+// audio: effetti, musica (tre volumi o spenta) e voce, ognuno col suo pulsante; la TV ricorda le scelte
+const pref = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
+const ricorda = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignora */ } };
+const VOLUMI = [[0.9, '🎵 Musica: alta'], [0.5, '🎵 Musica: media'], [0.22, '🎵 Musica: bassa'], [0, '🎵 Musica: no']];
+let volume = Math.min(VOLUMI.length - 1, Number(pref('gi-musica', '1')) || 0);
+let voceOn = pref('gi-voce', '1') === '1';
+setMuted(pref('gi-muto', '0') === '1');
+function audioPulsanti() {
+  $('#muteBtn').textContent = isMuted() ? '🔇' : '🔊';
+  document.querySelectorAll('[data-audio="musica"]').forEach((b) => { b.textContent = VOLUMI[volume][1]; });
+  document.querySelectorAll('[data-audio="voce"]').forEach((b) => { b.textContent = voceOn ? '🗣 Voce: sì' : '🗣 Voce: no'; b.hidden = !voceDisponibile(); });
+  setVolumeMusica(VOLUMI[volume][0]);
+  setVoce(voceOn);
+}
+audioPulsanti();
+$('#muteBtn').onclick = () => { setMuted(!isMuted()); ricorda('gi-muto', isMuted() ? '1' : '0'); audioPulsanti(); };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-audio]');
+  if (!b) return;
+  if (b.dataset.audio === 'musica') { volume = (volume + 1) % VOLUMI.length; ricorda('gi-musica', String(volume)); }
+  else { voceOn = !voceOn; ricorda('gi-voce', voceOn ? '1' : '0'); }
+  audioPulsanti();
+  if (b.dataset.audio === 'voce') { if (voceOn) parla('Voce accesa.'); else zitto(); }
+});
+$('#fsBtn').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+// I browser fanno partire l'audio solo dopo un tocco o un tasto: al primo, parte la musica.
+let sbloccato = false;
+function sblocca() {
+  unlockAudio();
+  setVolumeMusica(VOLUMI[volume][0]);
+  // l'audio può metterci un attimo a partire
+  setTimeout(() => {
+    if (!audio()) return;
+    riprendi();
+    $('#audioHint').hidden = true;
+    if (!sbloccato && S.phase === 'lobby') parla('Benvenuti a Gira e Indovina! Inquadrate il codice con il telefono per entrare.');
+    sbloccato = true;
+  }, 150);
+}
+['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click'].forEach((e) => document.addEventListener(e, sblocca, true));
 
 // editor frasi
 $('#phrasesBtn').onclick = () => {
