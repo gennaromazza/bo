@@ -1,7 +1,7 @@
 // Crea la versione per i browser delle vecchie TV: npm install && npm run build:tv
 // Scrive js/tv.vecchie-tv.js e css/*.vecchie-tv.css accanto agli originali.
-import { build } from 'esbuild';
-import postcss from 'postcss';
+import { build, transform } from 'esbuild';
+import { traduci } from './traduci-css.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { GIOCHI, CSS, impronta } from './impronta.js';
@@ -9,81 +9,60 @@ import { GIOCHI, CSS, impronta } from './impronta.js';
 const radice = fileURLToPath(new URL('../', import.meta.url));
 const testa = `/* Generato da "npm run build:tv": non modificare a mano. Sorgenti: ${impronta()} */`;
 
+// Quello che manca ai browser delle TV fino a Chromium 53 (LG webOS 4, Samsung Tizen 4).
 const POLYFILL = `
-if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { configurable: true, writable: true, value: function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; } });
-if (!Array.prototype.flatMap) Object.defineProperty(Array.prototype, 'flatMap', { configurable: true, writable: true, value: function (f, t) { return [].concat.apply([], this.map(f, t)); } });
+(function () {
+  function metti(o, nome, f) { if (o && !o[nome]) Object.defineProperty(o, nome, { configurable: true, writable: true, value: f }); }
+  var A = Array.prototype, S = String.prototype, E = window.Element && Element.prototype;
+  metti(A, 'at', function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; });
+  metti(S, 'at', A.at);
+  metti(A, 'flat', function (d) { d = d === undefined ? 1 : d; return this.reduce(function (a, x) { return a.concat(Array.isArray(x) && d > 0 ? x.flat(d - 1) : [x]); }, []); });
+  metti(A, 'flatMap', function (f, t) { return [].concat.apply([], this.map(f, t)); });
+  metti(A, 'findLast', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return this[i]; });
+  metti(A, 'findLastIndex', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i; return -1; });
+  metti(Object, 'entries', function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }); });
+  metti(Object, 'values', function (o) { return Object.keys(o).map(function (k) { return o[k]; }); });
+  metti(Object, 'fromEntries', function (l) { var o = {}; Array.from(l).forEach(function (p) { o[p[0]] = p[1]; }); return o; });
+  metti(Object, 'getOwnPropertyDescriptors', function (o) { var r = {}; Reflect.ownKeys(o).forEach(function (k) { r[k] = Object.getOwnPropertyDescriptor(o, k); }); return r; });
+  function riempi(s, n, c, inizio) { s = String(s); c = c === undefined ? ' ' : String(c); if (s.length >= n || !c) return s; var p = c.repeat(Math.ceil((n - s.length) / c.length)).slice(0, n - s.length); return inizio ? p + s : s + p; }
+  metti(S, 'padStart', function (n, c) { return riempi(this, n, c, true); });
+  metti(S, 'padEnd', function (n, c) { return riempi(this, n, c, false); });
+  metti(S, 'trimStart', function () { return this.replace(/^\\s+/, ''); });
+  metti(S, 'trimEnd', function () { return this.replace(/\\s+$/, ''); });
+  metti(S, 'replaceAll', function (a, b) { return typeof a === 'string' ? this.split(a).join(typeof b === 'function' ? b(a) : b) : this.replace(a, b); });
+  metti(Promise.prototype, 'finally', function (f) { return this.then(function (v) { return Promise.resolve(f()).then(function () { return v; }); }, function (e) { return Promise.resolve(f()).then(function () { throw e; }); }); });
+  metti(Promise, 'allSettled', function (l) { return Promise.all(Array.from(l).map(function (p) { return Promise.resolve(p).then(function (value) { return { status: 'fulfilled', value: value }; }, function (reason) { return { status: 'rejected', reason: reason }; }); })); });
+  metti(window, 'globalThis', window);
+  metti(window, 'queueMicrotask', function (f) { Promise.resolve().then(f); });
+  metti(window, 'structuredClone', function (o) { return JSON.parse(JSON.stringify(o)); });
+  function nodi(l) { var f = document.createDocumentFragment(); [].forEach.call(l, function (n) { f.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); }); return f; }
+  metti(E, 'append', function () { this.appendChild(nodi(arguments)); });
+  metti(E, 'prepend', function () { this.insertBefore(nodi(arguments), this.firstChild); });
+  metti(E, 'before', function () { if (this.parentNode) this.parentNode.insertBefore(nodi(arguments), this); });
+  metti(E, 'after', function () { if (this.parentNode) this.parentNode.insertBefore(nodi(arguments), this.nextSibling); });
+  metti(E, 'replaceWith', function () { if (this.parentNode) this.parentNode.replaceChild(nodi(arguments), this); });
+  metti(E, 'replaceChildren', function () { while (this.firstChild) this.removeChild(this.firstChild); this.appendChild(nodi(arguments)); });
+  metti(E, 'toggleAttribute', function (n, f) { var c = this.hasAttribute(n); if (f === undefined) f = !c; if (f) this.setAttribute(n, ''); else this.removeAttribute(n); return !!f; });
+  metti(E, 'getAnimations', function () { return []; });
+  if (window.NodeList) metti(NodeList.prototype, 'forEach', A.forEach);
+  // schermo intero: sui browser vecchi ha un altro nome
+  if (E && !E.requestFullscreen && E.webkitRequestFullscreen) E.requestFullscreen = function () { this.webkitRequestFullscreen(); return Promise.resolve(); };
+  if (!document.exitFullscreen && document.webkitExitFullscreen) {
+    document.exitFullscreen = function () { document.webkitExitFullscreen(); return Promise.resolve(); };
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: function () { return document.webkitFullscreenElement; } });
+  }
+})();
 `;
 
+// Le aggiunte vanno in cima al file, prima di tutto il resto: servono anche al codice di servizio del traduttore.
+const aggiunte = (await transform(POLYFILL, { minify: true, target: 'es2015' })).code.trim();
 for (const g of GIOCHI) {
   await build({
-    stdin: { contents: `import './strumenti-polyfill';\nimport './vendor/peerjs.min.js';\nimport './${g}js/tv.js';`, resolveDir: radice },
-    plugins: [{ name: 'polyfill', setup(b) {
-      b.onResolve({ filter: /^\.\/strumenti-polyfill$/ }, () => ({ path: 'polyfill', namespace: 'polyfill' }));
-      b.onLoad({ filter: /.*/, namespace: 'polyfill' }, () => ({ contents: POLYFILL }));
-    } }],
-    bundle: true, minify: true, format: 'iife', target: 'chrome57', legalComments: 'inline',
-    banner: { js: testa }, outfile: `${radice}${g}js/tv.vecchie-tv.js`,
+    stdin: { contents: `import './vendor/peerjs.min.js';\nimport './${g}js/tv.js';`, resolveDir: radice },
+    bundle: true, minify: true, format: 'iife', target: 'chrome53', legalComments: 'inline',
+    banner: { js: `${testa}\n${aggiunte}` }, outfile: `${radice}${g}js/tv.vecchie-tv.js`,
   });
 }
 
-// Divide "a, b(c, d)" alle virgole di primo livello.
-function argomenti(t) {
-  const out = ['']; let n = 0;
-  for (const c of t) {
-    if (c === '(') n++;
-    if (c === ')') n--;
-    if (c === ',' && !n) out.push(''); else out[out.length - 1] += c;
-  }
-  return out.map((x) => x.trim());
-}
-const funzione = (v, nome) => { const m = v.match(new RegExp(`^${nome}\\((.*)\\)$`)); return m && argomenti(m[1]); };
-
-function traduci(css) {
-  const root = postcss.parse(css);
-  root.walkRules((r) => {
-    if (r.parent.type === 'atrule' && /keyframes$/.test(r.parent.name)) return;
-    if (r.selector.includes(':has(')) { r.remove(); return; } // solo ritocchi per schermi verticali e telefoni
-    const is = r.selector.match(/^(.*):is\((.*)\)(.*)$/s);
-    if (is) r.selector = argomenti(is[2]).map((x) => is[1] + x + is[3]).join(', ');
-  });
-  root.walkDecls((d) => {
-    // strisce "colore da a" → "colore da, colore a"
-    if (d.value.includes('repeating-linear-gradient')) d.value = d.value.replace(/(#[0-9a-f]+) (\S+) ([^\s,)]+)/g, '$1 $2, $1 $3');
-    d.value = d.value.replace(/(\d*\.?\d+)cqw/g, 'calc(var(--cq) * $1)').replace(/(\d)dvh/g, '$1vh').replace(/color-mix\(.*white\)/, '#fff');
-    if (d.prop === 'inset') {
-      const [t, r = t, b = t, l = r] = d.value.split(/\s+/);
-      d.replaceWith(...[['top', t], ['right', r], ['bottom', b], ['left', l]].map(([prop, value]) => d.clone({ prop, value })));
-      return;
-    }
-    const min = funzione(d.value, 'min'); const clamp = funzione(d.value, 'clamp');
-    if (clamp) d.value = clamp[2]; // sulle TV si arriva sempre al massimo
-    if (min) {
-      d.value = min[0];
-      if (d.prop === 'width') d.after(d.clone({ prop: 'max-width', value: min[1] }));
-    }
-  });
-  root.walkDecls('aspect-ratio', (d) => {
-    const [w, h = 1] = d.value.split('/').map(Number);
-    const larg = d.parent.nodes.find((n) => n.prop === 'width');
-    if (larg && /vw$/.test(larg.value)) d.replaceWith(d.clone({ prop: 'height', value: `${parseFloat(larg.value) * h / w}vw` }));
-    else {
-      d.parent.after(postcss.rule({ selector: d.parent.selectors.map((s) => s + '::before').join(', '), nodes: [
-        postcss.decl({ prop: 'content', value: "''" }), postcss.decl({ prop: 'display', value: 'block' }), postcss.decl({ prop: 'padding-top', value: `${100 * h / w}%` })] }));
-      d.remove();
-    }
-  });
-  // "gap" tra elementi flex: diventa un margine tra i figli
-  root.walkDecls('gap', (d) => {
-    const r = d.parent;
-    const val = (p) => r.nodes.find((n) => n.prop === p)?.value;
-    if (!/flex$/.test(val('display') || '')) { d.before(d.clone({ prop: 'grid-gap' })); return; }
-    const figli = (s, m) => r.after(postcss.rule({ selector: r.selectors.map((x) => x + s).join(', '), nodes: [postcss.decl(m)] }));
-    if (val('flex-wrap') === 'wrap') figli(' > *', { prop: 'margin', value: `calc(${d.value} / 4) calc(${d.value} / 3)` });
-    else figli(' > * + *', { prop: val('flex-direction') === 'column' ? 'margin-top' : 'margin-left', value: d.value });
-    d.remove();
-  });
-  return root.toString();
-}
-
-for (const g of GIOCHI) writeFileSync(`${radice}${CSS[g]}.vecchie-tv.css`, `${testa}\n${traduci(readFileSync(`${radice}${CSS[g]}.css`, 'utf8'))}`);
+for (const g of GIOCHI) writeFileSync(`${radice}${CSS[g]}.vecchie-tv.css`, `${testa}\n${traduci(readFileSync(`${radice}${CSS[g]}.css`, 'utf8'), CSS[g])}`);
 console.log('Versione per le vecchie TV aggiornata.');

@@ -57,6 +57,18 @@
   </div>
 
   <p class="muted small-note">I giocatori non devono scegliere niente: basta inquadrare il QR code che compare sulla TV.</p>
+
+  <details class="porta-tv" id="portaTv">
+    <summary>📺 Come aprirlo in fretta su una TV (anche a casa di amici)</summary>
+    <ol>
+      <li>Sulla TV apri il <b>browser Internet</b> (su Samsung «Internet», su LG «Browser web») e scrivi questo indirizzo:
+        <div class="indirizzo" id="indirizzo"></div>
+        <button class="gbtn" id="condividi" type="button" hidden>Invia o copia l'indirizzo</button></li>
+      <li>Si apre questa pagina: scegli il gioco e premi <b>«Apri sulla TV»</b>. Poi tutti inquadrano il QR code col telefono.</li>
+    </ol>
+    <p><b>Per fare prima:</b> con l'app della TV sul telefono (SmartThings per Samsung, LG ThinQ per LG) di solito puoi scrivere l'indirizzo dalla tastiera del telefono invece che col telecomando. Poi salva la pagina tra i preferiti della TV: la volta dopo basta un clic.</p>
+    <p><b>Senza scrivere niente:</b> apri «Apri sulla TV» su un computer, un tablet o un telefono in più e mandane lo schermo alla TV (cavo HDMI, Chromecast, AirPlay o «Condivisione schermo»). Funziona anche con le TV che non hanno un browser.</p>
+  </details>
 <script>
 // Se questo telefono stava giocando, un tocco per rientrare nella stessa partita.
 try {
@@ -71,5 +83,21 @@ try {
   }
 } catch (e) { /* ignora */ }
 </script>
+<script>
+// Indirizzo da scrivere sulla TV, e pulsante per mandarlo a qualcuno.
+(function () {
+  var url = location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '');
+  var corto = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  document.getElementById('indirizzo').textContent = corto;
+  var b = document.getElementById('condividi');
+  if (!navigator.share && !(navigator.clipboard && navigator.clipboard.writeText)) return;
+  b.hidden = false;
+  b.onclick = function () {
+    if (navigator.share) { navigator.share({ title: 'Sala Giochi', text: 'Aprilo dal browser della TV: ' + corto, url: url }).catch(function () {}); return; }
+    navigator.clipboard.writeText(url).then(function () { b.textContent = 'Indirizzo copiato ✓'; });
+  };
+})();
+</script>
+<script src="js/avvio-tv.js" data-solo-stile></script>
 </body>
 </html>

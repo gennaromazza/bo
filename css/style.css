@@ -323,3 +323,11 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .game-card.quaderno p { color: #1d2a44; }
 .game-card.quaderno .gbtn.tvb { background: linear-gradient(#ffe066, #ffc400); color: #3a2500; }
 .game-card.quaderno .gbtn:not(.tvb) { background: #2f7de1; color: #fff; }
+/* sala giochi: come aprirla sulla TV, e pulsanti ben visibili quando ci si muove col telecomando */
+.porta-tv { max-width: 720px; margin: 22px auto 0; text-align: left; background: rgba(0,0,0,.3); border-radius: 18px; padding: 14px 18px; }
+.porta-tv summary { cursor: pointer; font-weight: 800; color: var(--gold2); font-size: 1.05rem; }
+.porta-tv ol { padding-left: 1.3em; }
+.porta-tv li { margin: .6em 0; }
+.porta-tv p { color: var(--muted); font-size: .95rem; }
+.porta-tv .indirizzo { margin: 10px 0; padding: 12px; border-radius: 12px; background: #fff; color: #17233b; font: 800 1.5rem/1.2 ui-monospace, Menlo, Consolas, monospace; text-align: center; word-break: break-all; user-select: all; }
+.gbtn:focus, .glink:focus, .rientra:focus, .porta-tv summary:focus { outline: 4px solid #fff; outline-offset: 3px; }
