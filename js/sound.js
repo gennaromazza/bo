@@ -3,8 +3,11 @@ let ctx = null;
 let muted = false;
 
 export function unlockAudio() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
+  // su un browser senza audio (qualche TV) si gioca lo stesso, in silenzio
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch { ctx = null; }
 }
 export function setMuted(m) { muted = m; }
 export function isMuted() { return muted; }

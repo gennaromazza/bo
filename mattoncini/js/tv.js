@@ -4,6 +4,7 @@
 import * as E from './engine.js';
 import { MODELLI, LETTERE } from './modelli.js';
 import { Palco, normalizza } from './mattoni3d.js';
+import { Palco2D } from './mattoni2d.js';
 import { Host, randomCode, isLocal, swapId, sameName } from '../../js/net.js';
 import { unlockAudio, sfx, setMuted } from '../../js/sound.js';
 import { parla, setVoce, REGOLE, TIPI_VOCE } from './voce.js';
@@ -34,9 +35,11 @@ for (let i = 0; i < 6; i++) {
 }
 let palco;
 try { palco = new Palco($('#palco')); } catch {
-  // browser senza grafica 3D: il resto della pagina (QR compreso) deve funzionare lo stesso
-  palco = { vista: () => null, togli() {}, svuota() {} };
-  setTimeout(() => avviso('Questo browser non riesce a mostrare i modelli 3D: per giocare apri la pagina da un altro dispositivo.', 30000), 0);
+  // browser senza grafica 3D (molte smart TV): i modelli si disegnano lo stesso, in modo più semplice.
+  // Serve un canvas nuovo: quello di prima può essere rimasto impegnato dal tentativo fallito.
+  const tela = $('#palco').cloneNode(false);
+  $('#palco').replaceWith(tela);
+  palco = new Palco2D(tela);
 }
 
 // ---------- audio e schermo ----------
