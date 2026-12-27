@@ -3,6 +3,7 @@ import { Client, isLocal, rememberGame, forgetGame } from './net.js';
 import { CONSONANTS, VOWEL_LIST } from './board.js';
 import { renderBoard, euro, esc, ranking } from './ui.js';
 import { WHEEL } from './wheel.js';
+import { sfx, unlockAudio } from './sound.js';
 
 const $ = (s) => document.querySelector(s);
 const VOWEL_COST = 250;
@@ -111,7 +112,7 @@ function render() {
 
   const myTurn = V.phase === 'play' && V.turn === me;
   const turnKey = `${V.round}-${V.mancheInRound}-${V.turn}-${V.phase}`;
-  if (myTurn && turnKey !== lastTurnKey) { navigator.vibrate?.([120, 60, 120]); }
+  if (myTurn && turnKey !== lastTurnKey) { navigator.vibrate?.([120, 60, 120]); sfx.turn(); }
   lastTurnKey = turnKey;
   if (!myTurn && mode) closeMode(false);
   if (myTurn && mode === 'vowel' && V.step !== 'choose') mode = null;
@@ -261,3 +262,6 @@ try {
   const last = JSON.parse(localStorage.getItem('ultima-partita') || 'null');
   if (last && last.game === 'gira' && room && last.room === room && idStore.getItem('gi-stanza') === room && $('#nameIn').value && Date.now() - last.t < 12 * 3600e3) $('#joinForm').requestSubmit();
 } catch { /* ignora */ }
+
+// il suono "tocca a te" può partire solo dopo che si è toccato lo schermo
+['pointerdown', 'touchstart', 'click'].forEach((e) => document.addEventListener(e, unlockAudio, true));

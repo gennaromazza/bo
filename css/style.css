@@ -331,3 +331,7 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .porta-tv p { color: var(--muted); font-size: .95rem; }
 .porta-tv .indirizzo { margin: 10px 0; padding: 12px; border-radius: 12px; background: #fff; color: #17233b; font: 800 1.5rem/1.2 ui-monospace, Menlo, Consolas, monospace; text-align: center; word-break: break-all; user-select: all; }
 .gbtn:focus, .glink:focus, .rientra:focus, .porta-tv summary:focus { outline: 4px solid #fff; outline-offset: 3px; }
+/* ruota: invito ad accendere l'audio e pulsanti di musica e voce */
+.audiohint { position: fixed; left: 50%; bottom: .5vw; white-space: nowrap; transform: translateX(-50%); z-index: 9000; padding: .5em 1.2em; border-radius: 999px; background: #ffd85a; color: #2a1600; font-weight: 800; font-size: 1.15vw; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.audiohint[hidden] { display: none; }
+.tools button { white-space: nowrap; }

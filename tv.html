@@ -14,7 +14,9 @@
   <div class="roundinfo"><span id="roundInfo"></span> <span id="levelInfo" class="levelinfo"></span></div>
   <div class="tools">
     <span class="code">Stanza <b id="roomCodeSmall"></b></span>
-    <button id="muteBtn" title="Audio">🔊</button>
+    <button id="muteBtn" title="Effetti sonori">🔊</button>
+    <button id="musicBtn" data-audio="musica" title="Musica: volume">🎵</button>
+    <button id="voiceBtn" data-audio="voce" title="Voce che conduce">🗣</button>
     <button id="fsBtn" title="Schermo intero">⛶</button>
     <button id="quitBtn" title="Interrompi partita">⟲</button>
   </div>
@@ -43,6 +45,7 @@
 
 <footer id="players" class="players"></footer>
 <div id="offBanner" class="offbanner" hidden></div>
+<div id="audioHint" class="audiohint">🔈 Premi OK sul telecomando (o tocca lo schermo) per accendere musica e voce</div>
 
 <!-- Sala d'attesa -->
 <div id="lobby" class="overlay lobby">
@@ -73,6 +76,8 @@
         </div>
         <label class="chk"><input type="checkbox" id="fastChk" checked> Round 1 veloce (si scoprono le caselle, senza ruota). Se lo togli, si gira la ruota in tutti e 3 i round.</label>
         <button id="phrasesBtn" class="small ghost">✎ Le nostre frasi</button>
+        <button class="small ghost" data-audio="musica" type="button"></button>
+        <button class="small ghost" data-audio="voce" type="button"></button>
         <p class="small-t"><a class="back" href="./">← Torna alla sala giochi</a></p>
         <p class="muted small-t">Da 2 a 4 concorrenti. Siete di più? Formate squadre e collegate un telefono per squadra.</p>
       </div>

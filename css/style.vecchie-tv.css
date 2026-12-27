@@ -1,4 +1,4 @@
-/* Generato da "npm run build:tv": non modificare a mano. Sorgenti: 4ada26ad73ded0e7 */
+/* Generato da "npm run build:tv": non modificare a mano. Sorgenti: a5c267de5eb84231 */
 /* Carattere incluso nel sito: alcune TV non hanno caratteri di sistema decenti. */
 @font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/inter-latin-500-normal.woff2) format('woff2'); }
@@ -398,6 +398,10 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .porta-tv p { color: var(--muted); font-size: .95rem; }
 .porta-tv .indirizzo { margin: 10px 0; padding: 12px; border-radius: 12px; background: #fff; color: #17233b; font: 800 1.5rem/1.2 ui-monospace, Menlo, Consolas, monospace; text-align: center; word-break: break-all; -webkit-user-select: all; user-select: all; }
 .gbtn:focus, .glink:focus, .rientra:focus, .porta-tv summary:focus { outline: 4px solid #fff; outline-offset: 3px; }
+/* ruota: invito ad accendere l'audio e pulsanti di musica e voce */
+.audiohint { position: fixed; left: 50%; bottom: .5vw; white-space: nowrap; transform: translateX(-50%); z-index: 9000; padding: .5em 1.2em; border-radius: 999px; background: #ffd85a; color: #2a1600; font-weight: 800; font-size: 1.15vw; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.audiohint[hidden] { display: none; }
+.tools button { white-space: nowrap; }
 /* la ruota sta al centro della sua colonna larga 38vw */
 .stage > .wheelarea { flex: none; width: 36vw; max-width: 64vh; margin-left: 1vw; margin-right: 1vw; }
 /* cartellino del giocatore: nome e avviso a tutta larghezza, i due montepremi affiancati */
