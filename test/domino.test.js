@@ -55,3 +55,10 @@ prova('finale: dimezza, terzo elemento, voti della squadra e furto', () => {
   const w = S.g.u[1]; E.agisci(S, 'p0', { t: 'x' }, 10); E.agisci(S, 'p2', { t: 'x' }, 11); E.agisci(S, 'p4', { t: w }, 12); E.agisci(S, 'p1', { t: w }, 13); E.tick(S, 99999); assert.equal(S.g.giusta, false); assert.equal(S.g.ruba, true); assert.equal(S.squadre[1].finale, 5000);
 });
 console.log(`Effetto Domino: ${n} prove superate`);
+
+// Risposte scritte dal telefono: l'articolo davanti non conta, ma una parola diversa resta sbagliata.
+{
+  const { indovinata } = await import('../domino/js/engine.js'); const { default: a } = await import('node:assert/strict');
+  a.ok(indovinata('il fenicottero', 'FENICOTTERO')); a.ok(indovinata("l'albero", 'ALBERO')); a.ok(indovinata('LANA', 'LANA')); a.ok(!indovinata('la na', 'NEVE')); a.ok(!indovinata('il', 'NEVE'));
+  console.log('  ✓ domino: l\'articolo davanti alla parola non conta');
+}

@@ -28,11 +28,12 @@
     <h2 id="sTitolo"></h2><p id="sSotto"></p>
     <div class="aiuti" id="sAiuti"></div>
     <div class="caselle" id="sLettere"></div>
-    <input id="sIn" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send" maxlength="30" aria-label="Scrivi la parola">
-    <button class="grosso" id="sOk" type="submit">Invia</button>
+    <div class="riga"><input id="sIn" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send" maxlength="30" placeholder="Scrivi qui" aria-label="Scrivi la parola"><button class="grosso" id="sOk" type="submit">Invia</button></div>
+    <div class="avviso" id="sAvviso" role="alert"></div>
     <div id="sExtra"></div>
   </form>
 </section>
+<input id="ponte" tabindex="-1" aria-hidden="true" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
 <div class="stato" id="stato" role="status"></div>
 <script type="module" src="js/phone.js"></script>
 </body>

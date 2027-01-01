@@ -3,7 +3,7 @@ import { CACCIA, CATENE, QUATTRO, CANZONI, INTESA, ANELLI, ULTIME, NOMI_SQUADRE 
 
 export const MAX_GIOCATORI = 12;
 export const MIN_GIOCATORI = 2;
-export const T = { intro: 10000, lettera: 2000, cacciaCoda: 6000, rispondi: 12000, cacciaR: 4500, lato: 12000, anello: 25000, catenaR: 2800, catenaFine: 5500, indizio: 7000, quattroR: 5000, strato: 6000, musicaCoda: 8000, scegliBrano: 10000, musicaR: 7000,
+export const T = { intro: 10000, lettera: 2000, cacciaCoda: 6000, rispondi: 15000, cacciaR: 4500, lato: 12000, anello: 25000, catenaR: 2800, catenaFine: 5500, indizio: 7000, quattroR: 5000, strato: 6000, musicaCoda: 8000, scegliBrano: 10000, musicaR: 7000,
   prepara: 25000, intesa: 60000, giudizio: 12000, intesaFine: 6000, esito: 8000, legame: 25000, legameR: 4500, ultima: 60000, verita: 13000 };
 
 let caso = Math.random;
@@ -18,6 +18,9 @@ export function uguale(a, b) {
   const x = a.slice(i); const y = b.slice(i);
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
+// Dal telefono viene spesso «il fenicottero»: l'articolo davanti non conta.
+export const indovinata = (testo, w) => uguale(testo, w) || uguale(String(testo || '').trim().replace(/^(?:(?:il|lo|la|i|gli|le|un|uno|una)\s+|(?:l|un)['’]\s*)/i, ''), w);
+const soldi = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 function pesca(S, mazzo, lista, filtro = () => true) {
   const usati = (S.usati[mazzo] = S.usati[mazzo] || []); const indici = lista.map((x, i) => i).filter((i) => filtro(lista[i]));
   let liberi = indici.filter((i) => !usati.includes(i));
@@ -102,7 +105,7 @@ function turnoCatena(S, ora) {
 }
 function scegliLato(S, lato, ora) { const g = S.g; g.lato = lato; g.pos = lato === 'su' ? g.su + 1 : g.giu - 1; fase(S, 'catena', ora, T.anello); evento(S, 'lato', { pos: g.pos }); }
 function rispostaCatena(S, testo, ora, i) {
-  const g = S.g; const w = g.parole[g.pos]; const ok = testo !== null && uguale(testo, w); const q = S.mano; g.esito = { ok, testo, q, pos: g.pos };
+  const g = S.g; const w = g.parole[g.pos]; const ok = testo !== null && indovinata(testo, w); const q = S.mano; g.esito = { ok, testo, q, pos: g.pos };
   if (ok) { premia(S, q, g.vale, i); g.di[g.pos] = q; if (g.lato === 'su') g.su++; else g.giu--; } else {
     S.mano = 1 - S.mano; g.lettere[g.pos]++;
     // quasi tutta scoperta: la parola cade da sola, senza premio
@@ -123,7 +126,7 @@ function fineIntesa(S, ora) { const g = S.g; fase(S, 'intesaFine', ora, T.intesa
 
 // ---------- L'ultima tessera ----------
 function legameNuovo(S, ora) { const g = S.g; g.k++; g.x = pesca(S, 'anelli', ANELLI); g.esito = null; fase(S, 'legame', ora, T.legame); }
-function rispostaLegame(S, testo, ora, i) { const g = S.g; const ok = testo !== null && uguale(testo, g.x[1]); g.esito = { ok, testo }; if (ok) { if (i !== undefined) S.players[i].giuste++; } else g.pot = Math.floor(g.pot / 2); S.squadre[g.q].soldi = g.pot; fase(S, 'legameR', ora, T.legameR); evento(S, ok ? 'legameSi' : 'legameNo', { pot: g.pot }); }
+function rispostaLegame(S, testo, ora, i) { const g = S.g; const ok = testo !== null && indovinata(testo, g.x[1]); g.esito = { ok, testo }; if (ok) { if (i !== undefined) S.players[i].giuste++; } else g.pot = Math.floor(g.pot / 2); S.squadre[g.q].soldi = g.pot; fase(S, 'legameR', ora, T.legameR); evento(S, ok ? 'legameSi' : 'legameNo', { pot: g.pot }); }
 function ultimaParola(S, ora) { const g = S.g; g.u = pesca(S, 'ultime', ULTIME); g.terzo = false; g.proposte = [{}, {}]; fase(S, 'ultima', ora, T.ultima); evento(S, 'ultima'); }
 // La risposta di una squadra è la parola più sostenuta; a parità, quella scritta per ultima.
 export function scelta(prop) {
@@ -131,7 +134,7 @@ export function scelta(prop) {
   return Object.values(voti).sort((a, b) => b.n - a.n || b.q - a.q)[0]?.t || null;
 }
 function verita(S, ora) {
-  const g = S.g; const w = g.u[1]; const sq = S.squadre; g.scritte = [scelta(g.proposte[0]), scelta(g.proposte[1])]; g.giusta = uguale(g.scritte[g.q], w); g.ruba = !g.giusta && uguale(g.scritte[1 - g.q], w);
+  const g = S.g; const w = g.u[1]; const sq = S.squadre; g.scritte = [scelta(g.proposte[0]), scelta(g.proposte[1])]; g.giusta = indovinata(g.scritte[g.q], w); g.ruba = !g.giusta && indovinata(g.scritte[1 - g.q], w);
   sq.forEach((x) => { x.finale = 0; }); if (g.giusta) { sq[g.q].finale = g.pot; g.vince = g.q; } else if (g.ruba) { sq[1 - g.q].finale = Math.floor(g.pot / 2); g.vince = 1 - g.q; } else g.vince = null;
   fase(S, 'verita', ora, T.verita); evento(S, 'verita', { giusta: g.giusta, ruba: g.ruba });
 }
@@ -203,7 +206,7 @@ export function agisci(S, id, a, ora) {
       if (!g.pren || g.pren.i !== i) return false;
       if (S.fase === 'musica') { const o = Number(a.o); if (!(o >= 0 && o < 4)) return false; if (g.opz[o] === g.w) FINE.musica(S, ora, q, i); else if (sbagliaPren(S, ora, g.opz[o])) FINE.musica(S, ora, null); return true; }
       if (!testo) return false;
-      if (uguale(testo, g.w)) FINE[S.fase](S, ora, q, i); else if (sbagliaPren(S, ora, testo)) FINE[S.fase](S, ora, null);
+      if (indovinata(testo, g.w)) FINE[S.fase](S, ora, q, i); else if (sbagliaPren(S, ora, testo)) FINE[S.fase](S, ora, null);
       return true;
     case 'lato': if (q !== S.mano || !['su', 'giu'].includes(a.lato)) return false; scegliLato(S, a.lato, ora); return true;
     case 'catena': if (q !== S.mano || !testo) return false; rispostaCatena(S, testo, ora, i); return true;
@@ -213,7 +216,7 @@ export function agisci(S, id, a, ora) {
       if (a.tipo === 'pronti') { parolaIntesa(S, ora); evento(S, 'viaIntesa'); return true; }
       return false;
     case 'intesa':
-      if (g.solo) { if (i !== g.chi) return false; if (a.tipo === 'passo') return passo(S, ora); if (!testo) return false; if (uguale(testo, g.w)) { giudica(S, 'giusta', ora); return true; } return false; }
+      if (g.solo) { if (i !== g.chi) return false; if (a.tipo === 'passo') return passo(S, ora); if (!testo) return false; if (indovinata(testo, g.w)) { giudica(S, 'giusta', ora); return true; } return false; }
       if (i === g.chi && a.tipo === 'stop') { S.fase = 'giudizio'; S.scena++; S.da = ora; S.fine = ora + T.giudizio; evento(S, 'stop'); return true; }
       if (i === g.chi && a.tipo === 'passo') return passo(S, ora);
       // chi controlla può fischiare un fallo mentre si gioca
@@ -258,16 +261,16 @@ export function telefono(S, id, ora) {
   const guarda = (ico, titolo, sotto = '') => ({ tipo: 'guarda', ico, titolo, sotto }); const scrivi = (titolo, sotto, extra = {}) => ({ tipo: 'scrivi', titolo, sotto, mio: true, ...extra });
   let u = guarda('📺', 'Guarda la TV'); let resta = S.fine === null ? null : Math.max(0, S.fine - ora);
   if (FINE[f]) {
-    if (g.pren) u = g.pren.i === i ? (f === 'musica' ? { tipo: 'scelte', titolo: 'Che musica è?', sotto: 'Hai 10 secondi', opz: g.opz.map((t, o) => ({ t, o })), mio: true } : scrivi('Scrivi la parola', 'Hai 12 secondi')) : guarda(g.pren.q === q ? '🤞' : '😬', `Risponde ${P[g.pren.i].nome}`, g.pren.q === q ? 'Aiutalo a voce!' : 'Speriamo che sbagli…');
+    if (g.pren) u = g.pren.i === i ? (f === 'musica' ? { tipo: 'scelte', titolo: 'Che musica è?', sotto: `Hai ${T.scegliBrano / 1000} secondi`, opz: g.opz.map((t, o) => ({ t, o })), mio: true } : scrivi('Scrivi la parola', `Hai ${T.rispondi / 1000} secondi`)) : guarda(g.pren.q === q ? '🤞' : '😬', `Risponde ${P[g.pren.i].nome}`, g.pren.q === q ? 'Aiutalo a voce!' : 'Speriamo che sbagli…');
     else if (g.fuori[q]) u = guarda('🙊', 'Avete già provato', `Adesso può rispondere solo ${loro}`);
     else u = { tipo: 'prenota', titolo: f === 'caccia' ? g.tema : f === 'quattro' ? 'Hai capito la parola?' : 'Hai riconosciuto la musica?' };
   } else switch (f) {
     case 'lobby': u = { tipo: 'lobby', noi, compagni: membri(S, q).filter((j) => j !== i).map((j) => P[j].nome), loro }; break;
     case 'intro': u = { tipo: 'intro', gioco: S.gioco }; break;
-    case 'cacciaR': case 'quattroR': case 'musicaR': u = g.vince === null ? guarda('🤷', 'Nessuno l\'ha presa', `Era: ${g.w}`) : g.vince === q ? guarda('🎉', `+${g.premio} € per voi!`, `Era: ${g.w}`) : guarda('😤', `La prende ${loro}`, `Era: ${g.w}`); break;
+    case 'cacciaR': case 'quattroR': case 'musicaR': u = g.vince === null ? guarda('🤷', 'Nessuno l\'ha presa', `Era: ${g.w}`) : g.vince === q ? guarda('🎉', `+${soldi(g.premio)} € per voi!`, `Era: ${g.w}`) : guarda('😤', `La prende ${loro}`, `Era: ${g.w}`); break;
     case 'lato': u = S.mano === q ? { tipo: 'lati', titolo: 'Da che parte tirate?', sotto: 'Basta che uno di voi scelga.', su: g.parole[g.su], giu: g.parole[g.giu], mio: true } : guarda('⛓️', `Sceglie ${loro}`, 'Se sbagliano tocca a voi.'); break;
     case 'catena': u = S.mano === q ? scrivi(`Si lega a ${g.parole[g.lato === 'su' ? g.su : g.giu]}`, 'Mettetevi d\'accordo: vale la prima risposta inviata.', { lettere: maschera(g.parole[g.pos], g.lettere[g.pos]) }) : guarda('⛓️', `Tocca a ${loro}`, 'Se sbagliano si scopre una lettera e tocca a voi.'); break;
-    case 'catenaR': u = g.esito.ok ? (g.esito.q === q ? guarda('🎉', `+${g.vale} €`, 'Continuate voi!') : guarda('😤', 'Presa!', 'Continuano loro.')) : guarda(g.esito.q === q ? '❌' : '😏', g.esito.testo ? `«${g.esito.testo}»: no` : 'Tempo scaduto', g.esito.q === q ? 'La mano passa.' : 'Adesso tocca a voi!'); break;
+    case 'catenaR': u = g.esito.ok ? (g.esito.q === q ? guarda('🎉', `+${soldi(g.vale)} €`, 'Continuate voi!') : guarda('😤', 'Presa!', 'Continuano loro.')) : guarda(g.esito.q === q ? '❌' : '😏', g.esito.testo ? `«${g.esito.testo}»: no` : 'Tempo scaduto', g.esito.q === q ? 'La mano passa.' : 'Adesso tocca a voi!'); break;
     case 'prepara': u = q === g.q ? { tipo: 'prepara', chi: g.chi === i, nomeChi: P[g.chi].nome, solo: g.solo, mio: true } : guarda('👮', g.solo ? `Gioca ${noi === loro ? '' : loro}` : g.giudice === i ? 'Farai l\'arbitro!' : 'Ora giocano loro', g.solo ? '' : g.giudice === i ? 'Vedrai la parola: quando rispondono tocca GIUSTA o ERRORE.' : `L'arbitro è ${P[g.giudice].nome}.`); break;
     case 'intesa': case 'giudizio': resta = f === 'intesa' ? g.tempo : resta;
       if (g.solo) u = i === g.chi ? scrivi('Che parola è?', `Passi rimasti: ${g.passi}`, { aiuti: g.aiuti.slice(0, 1 + Math.floor((ora - g.wDa) / 3500)), subito: true, passi: g.passi }) : guarda('👀', `Gioca ${P[g.chi].nome}`);
