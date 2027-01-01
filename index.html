@@ -13,6 +13,16 @@
 
   <a id="rientra" class="rientra" hidden></a>
   <div class="games">
+    <section class="game-card caveau">
+      <div class="gico">🔐</div>
+      <h2>Il Caveau</h2>
+      <p>Il quiz del grande colpo, in 3D: indizi, scosse, duelli di parole e una bomba in mano. Alla fine, cinque serrature e una parola sola. Da 2 a 6 giocatori.</p>
+      <div class="gbtns">
+        <a class="gbtn tvb" href="caveau/tv.html">📺 Apri sulla TV</a>
+        <a class="gbtn" href="caveau/play.html">📱 Entra come giocatore</a>
+      </div>
+    </section>
+
     <section class="game-card">
       <div class="gico">🎡</div>
       <h2>Gira &amp; Indovina</h2>
@@ -75,7 +85,7 @@ try {
   const last = JSON.parse(localStorage.getItem('ultima-partita') || 'null');
   if (last && Date.now() - last.t < 12 * 3600e3) {
     const a = document.getElementById('rientra');
-    const giochi = { castello: ['traditori/play.html', 'Il Castello delle Ombre'], mattoncini: ['mattoncini/play.html', 'Mastro Mattoncino'], coppie: ['memory/play.html', 'Coppie Geniali'] };
+    const giochi = { castello: ['traditori/play.html', 'Il Castello delle Ombre'], mattoncini: ['mattoncini/play.html', 'Mastro Mattoncino'], coppie: ['memory/play.html', 'Coppie Geniali'], caveau: ['caveau/play.html', 'Il Caveau'] };
     const [pagina, titolo] = giochi[last.game] || ['play.html', 'Gira &amp; Indovina'];
     a.href = pagina + '?room=' + encodeURIComponent(last.room);
     a.innerHTML = '↩ Rientra nella partita' + '<small>' + titolo + ' · stanza ' + String(last.room).replace(/[^A-Z]/g, '') + '</small>';

@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const radice = new URL('../', import.meta.url);
-export const GIOCHI = ['', 'traditori/', 'mattoncini/', 'memory/'];
-export const CSS = { '': 'css/style', 'traditori/': 'traditori/css/castello', 'mattoncini/': 'mattoncini/css/mattoncini', 'memory/': 'memory/css/coppie' };
+export const GIOCHI = ['', 'traditori/', 'mattoncini/', 'memory/', 'caveau/'];
+export const CSS = { '': 'css/style', 'traditori/': 'traditori/css/castello', 'mattoncini/': 'mattoncini/css/mattoncini', 'memory/': 'memory/css/coppie', 'caveau/': 'caveau/css/caveau' };
 
 export function impronta() {
   const file = ['strumenti/build-tv.js', 'strumenti/traduci-css.js', 'vendor/peerjs.min.js', 'vendor/three.module.min.js'];

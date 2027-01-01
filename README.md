@@ -90,6 +90,22 @@ Il quarto gioco: **un memory che insegna qualcosa anche ai grandi**. Ogni coppia
 - **Rientro facile** come negli altri giochi: QR sulla TV se qualcuno si scollega. Intanto il suo turno viene saltato e i punti restano.
 - Le 179 coppie sono in `memory/js/mazzi.js`. Le bandiere sono disegnate in SVG da `memory/js/carte.js`, perché le bandiere-emoji non si vedono su Windows.
 
+## Il Caveau
+
+Il quinto gioco: **un quiz a eliminazione con il gran finale davanti a una porta blindata in 3D**. Da 2 a 6 giocatori. Si apre da `caveau/tv.html` (TV) e `caveau/play.html` (telefoni).
+
+- **Le manche**: *Tre Indizi* (prima capisci, più guadagni), *Le Quattro Porte* (porte fisse, al più veloce un premio) e *Alta Tensione* (a turno si toccano le piastre: una sola è elettrica).
+- **La Scalata**: chi va peggio sceglie un avversario e lo sfida a scrivere parole, ognuno col suo tempo. Finché si è più di tre chi perde è fuori e il suo bottino va al vincitore; altrimenti in palio ci sono 5.000 €.
+- **Le Sei Cassette**: 20, 30, 30 e 50 mila euro e due grimaldelli, per svuotare il bottino di un avversario. Restano in due (sei risposte su sei al primo colpo: dritti al caveau).
+- **La Miccia**: chi risponde bene passa la bomba. Chi ce l'ha in mano quando scoppia è fuori.
+- **Il Caveau**: cinque coppie di parole, ogni errore dimezza il tesoro. Poi 60 secondi per scrivere la parola che lega i cinque indizi.
+- **La tribuna**: chi è fuori continua dal telefono, raccoglie stelle e scrive anche lui la parola finale. Se il finalista sbaglia, il più veloce della tribuna prende metà del tesoro.
+- **Durata**: completa (circa 15 minuti) o veloce (circa 10). In sala si sceglie col pulsante.
+- **Fire TV Stick**: la scena 3D non usa luci né ombre calcolate, parte a 720p e 30 fotogrammi regolari e abbassa da sola la risoluzione se il dispositivo fatica (`caveau/js/scena3d.js`). Nel menu c'è «Grafica»: automatica, alta o leggera. Col telecomando si usano le frecce e OK; Play/Pausa mette in pausa.
+- **Musica ed effetti** sono composti da `strumenti/musica-caveau.py` e salvati in `caveau/suoni`, così la TV deve solo riprodurli.
+- Domande, parole ed enigmi sono in `caveau/js/contenuti.js`, una riga per scheda. Quelli già usciti non si ripetono finché non sono finiti.
+- Font: Limelight e Josefin Sans (licenza OFL, in `caveau/fonts`).
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni.

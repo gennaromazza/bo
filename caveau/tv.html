@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04110f">
+<title>Il Caveau · TV</title>
+<link rel="stylesheet" href="css/caveau.css">
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+</head>
+<body class="tv fermo">
+<canvas id="palco"></canvas>
+<div class="ombra"></div>
+<header class="testa" id="testa">
+  <div class="marchio">Il Caveau</div>
+  <div class="info" id="info"></div>
+  <div class="tempo" id="tempo" hidden><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"></circle><circle class="arco" id="arco" cx="22" cy="22" r="19" pathLength="100"></circle></svg><b id="tempoN"></b></div>
+  <button class="tasto" id="bMenu" type="button">Menu</button>
+</header>
+<main id="quadro"></main>
+<footer class="squadra" id="squadra"></footer>
+
+<section class="lobby" id="lobby" hidden>
+  <div class="sx">
+    <h1>Il Caveau</h1>
+    <p>Un solo colpo, un solo bottino.<br>Chi aprirà la porta?</p>
+    <div class="azioni">
+      <button class="grosso" id="avvia" type="button" disabled>Si comincia!</button>
+      <button class="tasto" id="bDurata" type="button"></button>
+      <button class="tasto" id="bRegole" type="button">Come si gioca</button>
+    </div>
+    <div class="nota" id="nota"></div>
+  </div>
+  <div class="invito">
+    <div class="t">Inquadra col telefono</div>
+    <div id="qr"></div>
+    <div class="cod" id="codice"></div>
+    <div class="url" id="url"></div>
+    <div class="rete" id="rete">Apro la stanza…</div>
+  </div>
+</section>
+
+<nav class="menu" id="menu" hidden>
+  <button class="tasto" id="bPausa" type="button">Pausa</button>
+  <button class="tasto" id="bAvanti" type="button">Avanti</button>
+  <button class="tasto" id="bMusica" type="button"></button>
+  <button class="tasto" id="bEffetti" type="button"></button>
+  <button class="tasto" id="bVoce" type="button"></button>
+  <button class="tasto" id="bGrafica" type="button"></button>
+  <button class="tasto" id="bSchermo" type="button">Schermo intero</button>
+  <button class="tasto" id="bNuova" type="button">Nuova partita</button>
+  <a class="tasto" href="../index.html">Sala giochi</a>
+  <button class="tasto" id="bChiudi" type="button">Chiudi menu</button>
+</nav>
+
+<section class="regole" id="regole" hidden>
+  <h2>Come si gioca</h2>
+  <ol>
+    <li><b>Le manche</b><span>Tre Indizi, Quattro Porte, Alta Tensione: accumulate il bottino.</span></li>
+    <li><b>La Scalata</b><span>Chi va peggio sfida un altro a colpi di parole. Se siete più di tre, chi perde è fuori.</span></li>
+    <li><b>Le Sei Cassette</b><span>Soldi, oppure un grimaldello per svuotare un avversario.</span></li>
+    <li><b>La Miccia</b><span>In due, con la bomba in mano. Chi resta va al caveau.</span></li>
+    <li><b>Il Caveau</b><span>Cinque serrature e una parola sola. Ogni errore dimezza il tesoro.</span></li>
+    <li><b>La tribuna</b><span>Chi è fuori continua dal telefono, e alla fine può soffiare metà del tesoro.</span></li>
+  </ol>
+  <button class="grosso" id="bRegoleOk" type="button">Ho capito</button>
+</section>
+
+<section class="ingresso" id="ingresso">
+  <h1>Il Caveau</h1>
+  <p>Alzate il volume e prendete i telefoni.</p>
+  <button class="grosso" id="entra" type="button">Entra</button>
+</section>
+<div class="lampo" id="lampo"></div>
+<div class="pausa" id="pausa" hidden><div>Pausa</div><button class="grosso" id="bRiprendi" type="button">Riprendi</button></div>
+<div class="via" id="via" hidden></div>
+<script src="../js/avvio-tv.js"></script>
+</body>
+</html>
