@@ -119,6 +119,10 @@ Il sesto gioco: **parole a squadre, e ogni risposta fa cadere le tessere**. Due 
 - **Musica**: i brani sono composti da `strumenti/musica-domino.py`, che suona anche le 18 melodie di pubblico dominio della banda. Parole e catene sono in `domino/js/contenuti.js`.
 - Font: Titan One e Lexend (licenza OFL, in `domino/fonts`).
 
+## La sala giochi (pagina iniziale)
+
+`index.html` è una pagina autonoma. In alto si dice se lo schermo è **la TV** o **un telefono** (lo capisce da sola, ma si può cambiare): le copertine aprono direttamente la pagina giusta. «In quanti siete?» mostra solo i giochi adatti. Per aggiungere un gioco basta una voce nell'elenco `GIOCHI` in fondo alla pagina e una copertina 720×405 in `copertine/`.
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni.
