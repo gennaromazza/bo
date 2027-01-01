@@ -13,6 +13,16 @@
 
   <a id="rientra" class="rientra" hidden></a>
   <div class="games">
+    <section class="game-card domino">
+      <div class="gico">🁫</div>
+      <h2>Effetto Domino</h2>
+      <p>Due squadre a colpi di parole: lettere che piovono, catene, una banda misteriosa e l'Intesa tra compagni. Ogni risposta fa cadere le tessere, in 3D. Da 2 a 12 giocatori.</p>
+      <div class="gbtns">
+        <a class="gbtn tvb" href="domino/tv.html">📺 Apri sulla TV</a>
+        <a class="gbtn" href="domino/play.html">📱 Entra come giocatore</a>
+      </div>
+    </section>
+
     <section class="game-card caveau">
       <div class="gico">🔐</div>
       <h2>Il Caveau</h2>
@@ -85,7 +95,7 @@ try {
   const last = JSON.parse(localStorage.getItem('ultima-partita') || 'null');
   if (last && Date.now() - last.t < 12 * 3600e3) {
     const a = document.getElementById('rientra');
-    const giochi = { castello: ['traditori/play.html', 'Il Castello delle Ombre'], mattoncini: ['mattoncini/play.html', 'Mastro Mattoncino'], coppie: ['memory/play.html', 'Coppie Geniali'], caveau: ['caveau/play.html', 'Il Caveau'] };
+    const giochi = { castello: ['traditori/play.html', 'Il Castello delle Ombre'], mattoncini: ['mattoncini/play.html', 'Mastro Mattoncino'], coppie: ['memory/play.html', 'Coppie Geniali'], caveau: ['caveau/play.html', 'Il Caveau'], domino: ['domino/play.html', 'Effetto Domino'] };
     const [pagina, titolo] = giochi[last.game] || ['play.html', 'Gira &amp; Indovina'];
     a.href = pagina + '?room=' + encodeURIComponent(last.room);
     a.innerHTML = '↩ Rientra nella partita' + '<small>' + titolo + ' · stanza ' + String(last.room).replace(/[^A-Z]/g, '') + '</small>';

@@ -106,6 +106,19 @@ Il quinto gioco: **un quiz a eliminazione con il gran finale davanti a una porta
 - Domande, parole ed enigmi sono in `caveau/js/contenuti.js`, una riga per scheda. Quelli già usciti non si ripetono finché non sono finiti.
 - Font: Limelight e Josefin Sans (licenza OFL, in `caveau/fonts`).
 
+## Effetto Domino
+
+Il sesto gioco: **parole a squadre, e ogni risposta fa cadere le tessere**. Due squadre, da 2 a 12 giocatori, ognuno con la sua mascotte in 3D. Si apre da `domino/tv.html` (TV) e `domino/play.html` (telefoni).
+
+- **Squadre**: chi entra va nella meno numerosa; dal telefono si cambia squadra e nome, dalla TV si mescola. Si può entrare anche a partita iniziata.
+- **Lettere in caduta**, **Quando dove come perché** e **La banda misteriosa** sono a prenotazione: chi sa la risposta tocca il pulsante, il tempo si ferma e risponde. Se sbaglia, può rispondere solo l'altra squadra. Nella banda gli strumenti entrano uno alla volta.
+- **Una tira l'altra**: catena di sette parole legate tra loro. Si sceglie da che parte tirare; chi sbaglia fa scoprire una lettera e passa la mano.
+- **L'Intesa**: 60 secondi (65 per chi è in vantaggio) e 3 passi. I compagni vedono la parola sul telefono e fanno una domanda a voce, una parola a testa; uno indovina premendo STOP; un avversario fa l'arbitro. Chi ne prende di più va in finale. In una squadra da uno si gioca con aiuti scritti.
+- **L'ultima tessera**: cinque parole da trovare tra altre due, ogni errore dimezza il montepremi. Poi l'ultima parola, con la terza parola in vendita a metà montepremi. Vale la proposta con più voti; se è sbagliata, gli avversari che l'hanno trovata ne rubano metà.
+- Un errore di battitura si perdona, ma solo nelle parole di almeno 7 lettere.
+- **Musica**: i brani sono composti da `strumenti/musica-domino.py`, che suona anche le 18 melodie di pubblico dominio della banda. Parole e catene sono in `domino/js/contenuti.js`.
+- Font: Titan One e Lexend (licenza OFL, in `domino/fonts`).
+
 ## Tecnica
 
 - Sito statico (HTML, CSS e JavaScript), senza installazioni.

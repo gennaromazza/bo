@@ -97,7 +97,8 @@ function messaggio(c, m) {
   if (m.type === 'leave') { E.esce(S, pid); conn.delete(c); aggiorna(); return; }
   if (m.type === 'act' && !S.pausa) { const t = ora(); if (E.agisci(S, pid, m.action, t)) aggiorna(); else { ultimoInvio.delete(c); spedisci(t); if (S.fase === 'duello') disegna(E.vista(S, t)); } }
 }
-function mettiPausa(su) { if (su && ['lobby', 'fine'].includes(S.fase)) return; ora(); S.pausa = su; $('#pausa').hidden = !su; if (su) { zitto(); $('#menu').hidden = true; $('#bRiprendi').focus(); } aggiorna(true); }
+// (la rivelazione finale è una sequenza unica: non si ferma a metà)
+function mettiPausa(su) { if (su && ['lobby', 'fine', 'verita'].includes(S.fase)) return; ora(); S.pausa = su; $('#pausa').hidden = !su; if (su) { zitto(); $('#menu').hidden = true; $('#bRiprendi').focus(); } aggiorna(true); }
 
 function parti() {
   S = leggi(SALVA, null); if (!S || !S.fase || !S.usati) S = E.creaPartita({ durata: imp.durata }, leggi('caveau-usati', {})); if (S.fase === 'lobby') S.settings.durata = imp.durata;
@@ -105,6 +106,8 @@ function parti() {
   host = new Host(code, { prefix: PREFIX, onMessage: messaggio, onClose: (c) => { conn.delete(c); ultimoInvio.delete(c); }, onReady: () => rete('Stanza aperta: potete entrare', 'ok'), onError: (t) => rete(t, 'bad') });
   setInterval(() => { const t = ora(); if (S.pausa) { spedisci(t); return; } if (E.tick(S, t, assenti())) aggiorna(); else { spedisci(t); disegna(E.vista(S, t)); } }, 150);
   setInterval(() => scrivi(SALVA, S), 4000);
+  // in sala chi se n'è andato da un po' lascia il posto (se il telefono si riaccende rientra da solo)
+  setInterval(() => { if (S.fase !== 'lobby') return; const via = assenti().map((i) => S.players[i].id).filter((id) => Date.now() - sparito.get(id) > 20000); if (via.length) { via.forEach((id) => { E.esce(S, id); sparito.delete(id); }); aggiorna(); } }, 2000);
   $('#avvia').onclick = () => { unlockAudio(); S.settings.durata = imp.durata; if (E.inizia(S, ora())) { aggiorna(); document.activeElement?.blur(); } };
   $('#bPausa').onclick = () => mettiPausa(true); $('#bRiprendi').onclick = () => { mettiPausa(false); document.activeElement?.blur(); };
   $('#bAvanti').onclick = () => { zitto(); if (E.avanti(S, ora())) aggiorna(); };
@@ -122,7 +125,8 @@ function rete(t, c) { const r = $('#rete'); r.textContent = t; r.className = 're
 //  REGIA
 // =====================================================================
 let V = null; let scena = -1; let evVisti = 0; let timer = []; let ultimoSec = null; let faseP = '';
-const dopo = (ms, f) => { if (ms <= -400) { f(true); return; } timer.push(setTimeout(() => f(false), Math.max(0, ms))); };
+// se il momento è già passato (TV ricaricata) si salta al risultato, dopo che la pagina è stata disegnata
+const dopo = (ms, f) => { timer.push(setTimeout(() => f(ms <= -400), Math.max(0, ms))); };
 const P = (i) => V.players[i]; const N = (i) => esc(P(i)?.nome);
 const palla = (i) => `<span class="pl" style="background:${TINTE[P(i).colore]}">${esc(P(i).nome[0].toUpperCase())}</span>`;
 const LET = ['A', 'B', 'C', 'D'];
@@ -197,7 +201,7 @@ function disegna(v) {
   V = v; const x = v.g; const ph = v.fase;
   if (v.scena !== scena) {
     timer.forEach(clearTimeout); timer = []; scena = v.scena; ultimoSec = null;
-    $('#lobby').hidden = ph !== 'lobby'; $('#testa').style.visibility = ph === 'lobby' ? 'hidden' : ''; $('#squadra').hidden = ['lobby', 'verita', 'fine'].includes(ph); $('#bPausa').hidden = $('#bAvanti').hidden = ['lobby', 'fine'].includes(ph);
+    $('#lobby').hidden = ph !== 'lobby'; $('#testa').style.visibility = ph === 'lobby' ? 'hidden' : ''; $('#squadra').hidden = ['lobby', 'verita', 'fine'].includes(ph); $('#bPausa').hidden = $('#bAvanti').hidden = ['lobby', 'fine', 'verita'].includes(ph);
     $('#info').textContent = ['lobby', 'fine', 'intro', 'verita'].includes(ph) || v.gioco === 'caveau' ? '' : GIOCHI[['sfida', 'scommesse', 'duello', 'duelloFine'].includes(ph) ? 'duello' : v.gioco].titolo + (x && x.n && x.k !== undefined ? ` · ${x.k + 1} di ${x.n}` : '');
     const m = MUSICHE[ph]; if (m !== null) musica(m === undefined ? 'gioco' : m || null);
     const html = QUADRI[ph](x); $('#quadro').innerHTML = html; faseP = ph;

@@ -43,7 +43,8 @@ function fase(S, nome, ora, ms) { S.fase = nome; S.scena++; S.da = ora; S.fine =
 
 export function entra(S, id, nome) {
   const c = S.players.find((p) => p.id === id);
-  if (c) { if (nome && S.fase === 'lobby') c.nome = nome.slice(0, 12); return c; }
+  // chi rientra tiene il suo nome, a meno che ne abbia scelto uno nuovo e libero
+  if (c) { if (nome && S.fase === 'lobby' && !S.players.some((p) => p !== c && p.nome.toLowerCase() === nome.slice(0, 12).toLowerCase())) c.nome = nome.slice(0, 12); return c; }
   if (S.fase !== 'lobby' || S.players.length >= MAX_GIOCATORI) return null;
   let n = (nome || 'Giocatore').slice(0, 12); let k = 2;
   while (S.players.some((p) => p.nome.toLowerCase() === n.toLowerCase())) n = `${(nome || 'Giocatore').slice(0, 10)} ${k++}`;
@@ -99,8 +100,8 @@ const AVVIO = {
   },
   miccia(S, ora) {
     const [a, b] = mescola(attivi(S)).sort((x, y) => S.players[x].soldi - S.players[y].soldi);
-    const tot = S.settings.durata === 'veloce' ? 60000 : 80000;
-    S.g = { a, b, mano: b, tot, resta: tot + intero(8000), n: 0 }; // parte chi ha più soldi
+    const tot = S.settings.durata === 'veloce' ? 40000 : 55000;
+    S.g = { a, b, mano: b, tot, resta: tot + intero(6000), n: 0 }; // parte chi ha più soldi
     micciaDomanda(S, ora);
   },
   caveau(S, ora) {
@@ -130,6 +131,8 @@ function premia(S, i, soldi) {
   S.g.punti[i] = (S.g.punti[i] || 0) + 1;
   return soldi;
 }
+// Chi non risponde vale come il più lento di tutti.
+function segnaTempi(S, durata) { const g = S.g; attivi(S).forEach((i) => { g.tempi[i] = (g.tempi[i] || 0) + (g.ans[i] ? g.ans[i].ms : durata); }); }
 // Chi ha fatto peggio (meno giuste, poi più lento) rischia.
 function peggiore(S) {
   const g = S.g;
@@ -295,7 +298,8 @@ const SCADE = {
   intro(S, ora) { AVVIO[S.gioco](S, ora); },
   indizio(S, ora) {
     const g = S.g; g.premi = {};
-    Object.entries(g.ans).forEach(([i, a]) => { if (a.o === g.x.ok) g.premi[i] = premia(S, i, 4000 - a.visti * 1000); g.tempi[i] = (g.tempi[i] || 0) + a.ms; });
+    Object.entries(g.ans).forEach(([i, a]) => { if (a.o === g.x.ok) g.premi[i] = premia(S, i, 4000 - a.visti * 1000); });
+    segnaTempi(S, T.indizio * 3);
     fase(S, 'indiziR', ora, T.indiziR); evento(S, 'soluzione', { bravi: Object.keys(g.premi).length });
   },
   indiziR(S, ora) { if (S.g.k + 1 < S.g.n) indizioNuovo(S, ora); else aRischio(S, peggiore(S), ora); },
@@ -305,7 +309,7 @@ const SCADE = {
     const giusti = Object.entries(g.ans).filter(([, a]) => a.o === ok).sort((a, b) => a[1].ms - b[1].ms);
     const primo = giusti.find(([i]) => !S.players[i].fuori);
     giusti.forEach(([i]) => { g.premi[i] = premia(S, i, primo && i === primo[0] ? 1500 : 1000); });
-    Object.entries(g.ans).forEach(([i, a]) => { g.tempi[i] = (g.tempi[i] || 0) + a.ms; });
+    segnaTempi(S, T.porta);
     fase(S, 'portaR', ora, T.portaR); evento(S, 'portaR', { ok, bravi: giusti.length });
   },
   portaR(S, ora) { if (S.g.k + 1 < S.g.voci.length) portaNuova(S, ora); else aRischio(S, peggiore(S), ora); },

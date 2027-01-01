@@ -30,6 +30,8 @@ export function musica(nome) {
 }
 function ferma() { const c = audio(); if (!suona || !c) return; const { src, g } = suona; suona = null; g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.18); setTimeout(() => { try { src.stop(); g.disconnect(); } catch { /* ignora */ } }, 1200); }
 export const riprendi = () => { if (voglio) musica(voglio); };
+// su una chiavetta lenta l'audio si sblocca con qualche istante di ritardo: si riprova finché la musica giusta non suona
+if (typeof window !== 'undefined') setInterval(() => { if (voglio && suona?.nome !== voglio && audio()) { prepara(); riprendi(); } }, 1200);
 export function effetto(nome, vol = 0.9) {
   const c = audio(); if (!c || isMuted()) return;
   carica(nome).then((buf) => { const s = c.createBufferSource(); const g = c.createGain(); g.gain.value = vol; s.buffer = buf; s.connect(g); g.connect(c.destination); s.start(); }).catch(() => {});

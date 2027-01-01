@@ -328,6 +328,11 @@ body.home { padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;
 .game-card.caveau p { color: #dbe9e2; }
 .game-card.caveau .gbtn.tvb { background: linear-gradient(#ffe3a0, #e5b64f 55%, #b98327); color: #1d1204; }
 .game-card.caveau .gbtn:not(.tvb) { background: #0a332c; color: #fff6dc; }
+.game-card.domino { background: linear-gradient(#8fdcff, #fff0d0); box-shadow: 0 0 0 2px #ffd60a; }
+.game-card.domino h2 { color: #d92940; }
+.game-card.domino p { color: #1b1f4b; }
+.game-card.domino .gbtn.tvb { background: #ffd60a; color: #1b1f4b; }
+.game-card.domino .gbtn:not(.tvb) { background: #2b6bff; color: #fff; }
 /* sala giochi: come aprirla sulla TV, e pulsanti ben visibili quando ci si muove col telecomando */
 .porta-tv { max-width: 720px; margin: 22px auto 0; text-align: left; background: rgba(0,0,0,.3); border-radius: 18px; padding: 14px 18px; }
 .porta-tv summary { cursor: pointer; font-weight: 800; color: var(--gold2); font-size: 1.05rem; }

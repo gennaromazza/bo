@@ -218,12 +218,13 @@ export class Palco {
   }
   spia(i, stato) { const s = this.spie[i]; if (!s) return; const c = { spenta: '#3a2a12', attesa: '#ffd25a', ok: '#4dff9d', no: '#ff3b2f' }[stato]; s.l.material.color.set(c); s.g.material.color.set(c); s.g.material.opacity = stato === 'spenta' ? 0 : 0.8; if (stato === 'ok' || stato === 'no') this.anima(0.6, (k) => s.g.scale.setScalar(1.3 + (1 - k) * 3)); }
   apriPorta(subito = false) {
-    if (this.aperta) return; this.aperta = true; this.interno.visible = true; this.specDentro.visible = true; const d = subito ? 0.01 : 1;
+    if (this.aperta) return; this.aperta = true; this.interno.visible = true; this.specDentro.visible = true; const d = subito ? 0.01 : 1; const gia = this.anim.length;
     this.anima(0.9 * d, (k) => this.cat.forEach((c, i) => { c.position.x = 3 - 0.75 * Math.max(0, Math.min(1, k * 1.6 - (i % 6) * 0.1)); }), { ease: dolce });
     const r0 = this.volano.rotation.z; this.anima(1.5 * d, (k) => { this.volano.rotation.z = r0 - k * TAU * 1.25; }, { ease: dolce, attesa: 0.9 * d });
     this.anima(4.2 * d, (k) => { this.anta.rotation.y = -k * 1.95; this.specAnta.rotation.y = this.anta.rotation.y; this.aloneP.material.opacity = 0.3 * (1 - k); this.luceDentro.material.opacity = 0.2 + k * 0.25; if (!subito) this.scossa = Math.max(this.scossa, 0.05 * (1 - k)); }, { ease: dolce, attesa: 2.1 * d });
+    this.anim.slice(gia).forEach((a) => { a.porta = true; });
   }
-  chiudiPorta() { this.aperta = false; this.interno.visible = false; this.specDentro.visible = false; this.anta.rotation.y = 0; this.specAnta.rotation.y = 0; this.cat.forEach((c) => { c.position.x = 3; }); this.aloneP.material.opacity = 0.3; this.spie.forEach((s, i) => this.spia(i, 'spenta')); }
+  chiudiPorta() { this.anim = this.anim.filter((a) => !a.porta); this.aperta = false; this.interno.visible = false; this.specDentro.visible = false; this.anta.rotation.y = 0; this.specAnta.rotation.y = 0; this.cat.forEach((c) => { c.position.x = 3; }); this.aloneP.material.opacity = 0.3; this.spie.forEach((s, i) => this.spia(i, 'spenta')); }
 
   // ---------- piedistalli dei giocatori ----------
   _piedistalli() { this.ped = []; this.gruppoPed = new THREE.Group(); this.scene.add(this.gruppoPed); }
@@ -248,14 +249,15 @@ export class Palco {
       let vis = modo !== 'nessuno';
       if (Array.isArray(modo)) { const j = modo.indexOf(i); vis = j >= 0; x = j ? 3.3 : -3.3; z = 0.6; }
       p.s.visible = vis; p.s.position.x = x; p.s.position.z = z;
-      if (!this.anim.some((a) => a.ped === p)) p.s.position.y = Math.max(p.s.position.y, g.fuori ? -0.55 : p.s.position.y);
-      if (g.fuori) { p.s.position.y = -0.55; p.gl.material.opacity = 0.1; p.an.material.color.set('#333'); p.targa.material.color.set('#666'); }
+      // nuova partita: chi era fuori torna in gioco, col suo colore
+      if (!g.fuori && p.spento) { p.spento = false; p.s.position.y = 0; p.gl.material.opacity = 0.5; p.an.material.color.set(TINTE[g.colore]); p.targa.material.color.set('#fff'); }
+      if (g.fuori) { p.spento = true; p.s.position.y = -0.55; p.gl.material.opacity = 0.1; p.an.material.color.set('#333'); p.targa.material.color.set('#666'); }
       // un lingotto ogni 5.000 €, fino a venti
       const q = Math.min(20, Math.ceil(g.soldi / 5000));
       if (q !== p.n) { for (let b = 0; b < q; b++) { const st = Math.floor(b / 2); o.position.set(st % 2 ? (b % 2 - 0.5) * 0.5 : 0, 0.14 + st * 0.25, st % 2 ? 0 : (b % 2 - 0.5) * 0.5); o.rotation.y = st % 2 ? Math.PI / 2 : 0; o.updateMatrix(); p.bar.setMatrixAt(b, o.matrix); } p.bar.count = q; p.bar.instanceMatrix.needsUpdate = true; p.bar.computeBoundingSphere(); p.n = q; }
     });
   }
-  evidenzia(i) { this.ped.forEach((p, k) => { if (p.an.material.color.getHexString() !== '333333') p.gl.scale.setScalar(k === i ? 4.2 : 2.2); }); }
+  evidenzia(i) { this.ped.forEach((p, k) => { if (!p.spento) p.gl.scale.setScalar(k === i ? 4.2 : 2.2); }); }
 
   // ---------- particelle: monete e scintille ----------
   _particelle() {

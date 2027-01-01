@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8fdcff">
+<title>Effetto Domino · TV</title>
+<link rel="stylesheet" href="css/domino.css">
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../vendor/qrcode.js"></script>
+</head>
+<body class="tv fermo">
+<canvas id="palco"></canvas>
+<header class="testa" id="testa">
+  <div class="sq s0" id="sq0"></div>
+  <div class="mezzo"><div class="info" id="info"></div><div class="tempo" id="tempo" hidden><i id="barra"></i><b id="tempoN"></b></div></div>
+  <div class="sq s1" id="sq1"></div>
+  <button class="tasto" id="bMenu" type="button">Menu</button>
+</header>
+<main id="quadro"></main>
+
+<section class="lobby" id="lobby" hidden>
+  <h1>Effetto <span>Domino</span></h1>
+  <p class="sotto">Una parola ne fa cadere un'altra. Due squadre, da 2 a 12 giocatori.</p>
+  <div class="squadre" id="squadre"></div>
+  <div class="azioni">
+    <button class="grosso" id="avvia" type="button" disabled>Si gioca!</button>
+    <button class="tasto" id="bMescola" type="button">Mescola squadre</button>
+    <button class="tasto" id="bDurata" type="button"></button>
+    <button class="tasto" id="bRegole" type="button">Come si gioca</button>
+  </div>
+  <div class="invito">
+    <div class="t">Inquadra col telefono</div>
+    <div id="qr"></div>
+    <div class="cod" id="codice"></div>
+    <div class="url" id="url"></div>
+    <div class="rete" id="rete">Apro la stanza…</div>
+  </div>
+</section>
+
+<nav class="menu" id="menu" hidden>
+  <button class="tasto" id="bPausa" type="button">Pausa</button>
+  <button class="tasto" id="bAvanti" type="button">Avanti</button>
+  <button class="tasto" id="bMusica" type="button"></button>
+  <button class="tasto" id="bEffetti" type="button"></button>
+  <button class="tasto" id="bVoce" type="button"></button>
+  <button class="tasto" id="bGrafica" type="button"></button>
+  <button class="tasto" id="bSchermo" type="button">Schermo intero</button>
+  <button class="tasto" id="bNuova" type="button">Nuova partita</button>
+  <a class="tasto" href="../index.html">Sala giochi</a>
+  <button class="tasto" id="bChiudi" type="button">Chiudi menu</button>
+</nav>
+<section class="regole" id="regole" hidden>
+  <h2>Come si gioca</h2>
+  <ol>
+    <li><b>Lettere in caduta</b><span>Le lettere piovono: prenotatevi e scrivete la parola.</span></li>
+    <li><b>Una tira l'altra</b><span>Una catena di sette parole legate tra loro. Chi sbaglia passa la mano.</span></li>
+    <li><b>Quando, dove, come, perché</b><span>Quattro indizi. Prima rispondete, più vale.</span></li>
+    <li><b>La banda misteriosa</b><span>Gli strumenti entrano uno alla volta: che musica è?</span></li>
+    <li><b>L'Intesa</b><span>Una domanda costruita una parola a testa. Uno indovina, un avversario fa l'arbitro. Chi ne prende di più va in finale.</span></li>
+    <li><b>L'ultima tessera</b><span>Ogni errore dimezza il montepremi. All'ultima parola gli altri possono rubarne metà.</span></li>
+  </ol>
+  <button class="grosso" id="bRegoleOk" type="button">Ho capito</button>
+</section>
+<section class="ingresso" id="ingresso"><h1>Effetto <span>Domino</span></h1><p>Alzate il volume e prendete i telefoni.</p><button class="grosso" id="entra" type="button">Entra</button></section>
+<div class="pausa" id="pausa" hidden><div>Pausa</div><button class="grosso" id="bRiprendi" type="button">Riprendi</button></div>
+<div class="assenti" id="assenti" hidden></div>
+<script src="../js/avvio-tv.js"></script>
+</body>
+</html>

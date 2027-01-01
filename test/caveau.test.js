@@ -92,5 +92,13 @@ prova('TV e telefoni non ricevono mai le risposte in anticipo', () => {
 });
 
 prova('non entra nessuno a partita iniziata, chi c\'era rientra', () => { const S = partita(2); E.inizia(S, 0); assert.equal(E.entra(S, 'x', 'Nuovo'), null); assert.ok(E.entra(S, 'p1', 'G1')); });
+prova('chi rientra non prende il nome di un altro', () => { const S = E.creaPartita(); E.entra(S, 'a', 'Anna'); E.entra(S, 'b', 'Anna'); E.entra(S, 'b', 'Anna'); assert.deepEqual(S.players.map((p) => p.nome), ['Anna', 'Anna 2']); });
+prova('chi non risponde mai rischia più di chi sbaglia', () => {
+  for (const gioco of ['porte', 'indizi']) for (let k = 0; k < 20; k++) {
+    const S = partita(3); E.inizia(S, 0); S.gioco = gioco; S.giro = [gioco]; S.k = 1; let ora = 0; E.avanti(S, ora); let fatto = -1;
+    while (S.fase !== 'sfida') { ora += 500; if (['porta', 'indizio'].includes(S.fase) && fatto !== S.scena) { fatto = S.scena; const ok = S.fase === 'porta' ? S.g.voci[S.g.k][1] : S.g.x.ok; E.agisci(S, 'p0', { o: ok }, ora); E.agisci(S, 'p1', { o: (ok + 1) % 4 }, ora); } E.tick(S, ora); }
+    assert.equal(S.g.perde, 2);
+  }
+});
 prova('massimo sei giocatori', () => { const S = partita(6); assert.equal(E.entra(S, 'x', 'Settimo'), null); });
 console.log(`Il Caveau: ${n} prove superate`);

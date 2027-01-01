@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#fff6e4">
+<title>Effetto Domino · Giocatore</title>
+<link rel="stylesheet" href="css/domino.css">
+<script src="../vendor/peerjs.min.js"></script>
+</head>
+<body class="tel">
+<section id="join">
+  <h1>Effetto <span>Domino</span></h1>
+  <form id="joinForm">
+    <label for="nome">Il tuo nome</label>
+    <input id="nome" maxlength="12" autocomplete="nickname" placeholder="Es. Sofia">
+    <div id="codeRow"><label for="cod">Codice della stanza (è sulla TV)</label><input id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD"></div>
+    <button class="grosso" type="submit">Entra in squadra</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <a class="torna" href="../index.html">Torna alla sala giochi</a>
+</section>
+<section id="gioco" hidden>
+  <header id="io"></header>
+  <div class="riga-tempo"><i id="barra"></i></div>
+  <div id="corpo"></div>
+  <form id="scrivi" hidden>
+    <h2 id="sTitolo"></h2><p id="sSotto"></p>
+    <div class="aiuti" id="sAiuti"></div>
+    <div class="caselle" id="sLettere"></div>
+    <input id="sIn" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send" maxlength="30" aria-label="Scrivi la parola">
+    <button class="grosso" id="sOk" type="submit">Invia</button>
+    <div id="sExtra"></div>
+  </form>
+</section>
+<div class="stato" id="stato" role="status"></div>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

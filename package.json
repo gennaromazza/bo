@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build:tv": "node strumenti/build-tv.js",
-    "test": "node test/engine.test.js && node test/rete.test.js && node test/traditori.test.js && node test/mattoncini.test.js && node test/coppie.test.js && node test/caveau.test.js && node test/vecchie-tv.test.js"
+    "test": "node test/engine.test.js && node test/rete.test.js && node test/traditori.test.js && node test/mattoncini.test.js && node test/coppie.test.js && node test/caveau.test.js && node test/domino.test.js && node test/vecchie-tv.test.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

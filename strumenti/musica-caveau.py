@@ -228,6 +228,7 @@ def effetti():
     b.metti(timpano(38), 0.7, 0.9, 0, 0.4); b.metti(timpano(38), 1.0, 1.1, 0, 0.5); b.metti(rumore(1.5, 5000, 3, 'high'), 1.0, 0.3, 0, 0.4)
     salva('sipario', b.chiudi(1.6)[:, :int(3.2 * SR)])
 
-os.makedirs(QUI, exist_ok=True)
-per_nome = dict(attesa=attesa, gioco=gioco, duello=duello, miccia=miccia, caveau=caveau, vittoria=vittoria, effetti=effetti)
-for n in sys.argv[1:] or per_nome: per_nome[n]()
+if __name__ == '__main__':
+    os.makedirs(QUI, exist_ok=True)
+    per_nome = dict(attesa=attesa, gioco=gioco, duello=duello, miccia=miccia, caveau=caveau, vittoria=vittoria, effetti=effetti)
+    for n in sys.argv[1:] or per_nome: per_nome[n]()
